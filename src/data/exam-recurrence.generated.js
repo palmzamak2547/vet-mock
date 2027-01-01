@@ -4792,13 +4792,6 @@ export const EXAM_RECURRENCE_CLUSTERS = [
   {
     "cohorts": [80, 81],
     "members": [
-      ["aquatic-clinic:8057", [80]],
-      ["livestock-pathology:8256", [81]],
-    ],
-  },
-  {
-    "cohorts": [80, 81],
-    "members": [
       ["aquatic-clinic:8059", [80]],
       ["livestock-pathology:8258", [81]],
     ],

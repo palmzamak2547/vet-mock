@@ -190,7 +190,7 @@ export const QB_Y5_FINAL_MIXED = [
     q: 'สุนัขมีอาการชักเกร็งและมีอาการทางประสาท วินิจฉัยเบื้องต้นว่าน่าจะเกิดจากโรคใด และการตรวจทางพยาธิวิทยาจะพบ inclusion body ลักษณะใด',
     options: ['Canine distemper — intranuclear inclusion body in bronchiolar epithelium', 'Canine distemper — intranuclear inclusion body in neuron and astrocyte', 'Canine distemper — intracytoplasmic inclusion body of neuron and astrocyte', 'Rabies — intranuclear inclusion body of neuron and astrocyte'],
     answer: 1,
-    explain: 'CDV inclusion body: INIB + ICIB\n• Glia (astrocyte) = INIB เด่นใน old/chronic case\n• Neuron = ICIB ใน acute\n• Bronchiolar = both INIB + ICIB\nคำตอบ: CDV INIB ใน neuron + astrocyte\n\n❌ Rabies = ICIB (Negri body) ใน hippocampus dog/cerebellum cattle, ไม่ใช่ INIB',
+    explain: "ในสมองสุนัขที่เป็น canine distemper พบ eosinophilic inclusion body ได้ทั้งในนิวเคลียสและในไซโทพลาซึม โดยพบใน astrocyte บ่อยกว่า neuron และ intranuclear inclusion body เป็นลักษณะเด่นที่ใช้แยกจาก rabies ซึ่งพบเฉพาะ intracytoplasmic inclusion (Negri body) ใน neuron",
     verified: 'สรุป 80 p.5 (Vet 83 marked ANS = CDV INIB neuron+astrocyte, with full chart)' },
 
   { id: 8015, subject: 'vca', topic: 'dogcat', year: 5,
@@ -631,9 +631,9 @@ export const QB_Y5_FINAL_MIXED = [
     examOrigin: 'Vet 80 past paper · Vet 83 update commentary',
     tags: ['Gregarine', 'shrimp-protozoa', 'white-shrimp'], type: 'mcq',
     q: 'โรคขี้ขาวในกุ้ง เกิดจากสาเหตุใด',
-    options: ['Gregarine protozoa', 'Aggregated transformed microvilli (ATM)', 'Hepatopancreatic haplosporidiosis (HPH)', 'Covert morality disease'],
-    answer: 0,
-    explain: 'White feces disease (โรคขี้ขาว) = multi-factorial in shrimp\n• Gregarine protozoa (Nematopsis) — historical cause\n• ATM (aggregated transformed microvilli) — recent finding\n• EHP (Enterocytozoon hepatopenaei) — emerging\nคำตอบของข้อนี้คือ Gregarine protozoa\n\n❌ ข้ออื่นรอง',
+    options: ["Gregarine protozoa", "Aggregated transformed microvilli (ATM)", "Hepatopancreatic haplosporidiosis (HPH)", "Covert mortality disease"],
+    answer: 1,
+    explain: "โรคขี้ขาว (white feces syndrome) ในกุ้งเกิดจาก microvilli ของเซลล์ตับและตับอ่อนเปลี่ยนรูป หลุดลอก และจับกันเป็นก้อนคล้ายตัวหนอนที่เรียกว่า aggregated transformed microvilli (ATM) ซึ่งไม่มีโครงสร้างเซลล์ แต่ดูผิวเผินคล้าย gregarine จึงเคยถูกเข้าใจผิดว่าเป็นสาเหตุ ส่วน hepatopancreatic haplosporidiosis และ covert mortality disease เป็นโรคคนละกลุ่ม",
     verified: 'สรุป 80 p.14 (Vet 83 marked A "Gregarine protozoa")' },
 
   { id: 8058, subject: 'aquatic-clinic', topic: 'aqua-fish-diseases', year: 5,
