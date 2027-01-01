@@ -45,15 +45,12 @@ export function questionRevision(q) {
 }
 
 /**
- * The revisions the server accepts for a question in a sent result. For a question that carries
- * unordered or keywords this is also its revision under the formula before 5.214 (nine fields), so a
- * set finished before that release and sent after it is still verified: only the formula changed,
- * and the server grades with the question's current fields either way. Every other question has the
- * one revision it always had.
+ * The revisions the server accepts for a question in a sent result: the one it has now. Until
+ * 1 Jan 2027 a question with grading fields was also accepted under the formula before 5.214. A set
+ * sent with any other revision keeps the device's own count, marked 'client' (exam-scoring.js).
  */
 export function acceptedQuestionRevisions(q) {
-  const now = questionRevision(q);
-  return carriesGradingFields(q) ? [now, revisionOf(contentFields(q))] : [now];
+  return [questionRevision(q)];
 }
 
 export function createAttemptEntries({ questions, answers, sessionId, questionTimes = {}, year, phase, mode, now = Date.now() }) {

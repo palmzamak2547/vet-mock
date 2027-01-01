@@ -26,9 +26,9 @@ if (at) {
   Shifted.prototype = Real.prototype;
   Shifted.now = () => realNow() + delta;
   globalThis.Date = Shifted;
-  // Only for a reminder dated on the real calendar (a guard that must fire after a fixed day, such as
-  // question-revision-window.test.mjs): it reads the real clock here. Any other test takes one fixed
-  // instant instead.
+  // Only for a reminder dated on the real calendar (a guard that must fire after a fixed day, as the
+  // one that closed the two-revision window on 1 Jan 2027 did): it reads the real clock here. Any other
+  // test takes one fixed instant instead.
   globalThis[Symbol.for('vmx.realDateNow')] = realNow;
 
   // A context made with node:vm has a Date of its own; move it by the same amount, or a test that hands

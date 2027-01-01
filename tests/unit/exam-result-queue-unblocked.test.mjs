@@ -92,18 +92,21 @@ const nineField = (q) => {
   return `q1-${(hash >>> 0).toString(16).padStart(8, '0')}`;
 };
 
-test('a fill question\'s revision from before 5.214 is still verified and re-scored', async () => {
+test('a fill question\'s revision from before 5.214 keeps the count of the device', async () => {
   const bank = await BANK_REGISTRY.find((e) => e.file === 'questions-poultry.js').load();
   const q = bank.find((x) => x.id === 4002);
   assert.ok(q && q.type === 'fill' && q.unordered !== undefined, 'poultry 4002 is the fill question with unordered');
   const before = nineField(q);
   assert.notEqual(before, questionRevision(q));
-  assert.deepEqual(acceptedQuestionRevisions(q), [questionRevision(q), before]);
+  assert.deepEqual(acceptedQuestionRevisions(q), [questionRevision(q)]);
   const right = q.blanks.map((b) => (Array.isArray(b) ? b[0] : b));
   const body = { id: SESSION, question_ids: [4002], answers: { 4002: right }, question_versions: { 4002: before }, correct: 0, mode: 'quick', subject: 'x' };
   const scored = scoreSubmission(body, new Map([['4002', q]]));
-  assert.equal(scored.score_source, 'server');
-  assert.equal(scored.correct, 1, 're-scored by the server, not the claimed 0');
+  assert.equal(scored.score_source, 'client');
+  assert.equal(scored.correct, 0, 'the count the device sent, not a new score');
+  const current = scoreSubmission({ ...body, question_versions: { 4002: questionRevision(q) } }, new Map([['4002', q]]));
+  assert.equal(current.score_source, 'server');
+  assert.equal(current.correct, 1, 're-scored by the server, not the claimed 0');
   // A plain question accepts only the revision it has.
   const plain = bank.find((x) => x.unordered === undefined && x.keywords === undefined);
   assert.deepEqual(acceptedQuestionRevisions(plain), [questionRevision(plain)]);
