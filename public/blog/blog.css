@@ -99,6 +99,7 @@ figcaption small { display: block; font-size: 14px; font-weight: 400; color: var
 .facts { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.55; }
 .facts :is(th, td) { padding: 12px 0; border-top: 1px solid var(--clr-border); text-align: left; vertical-align: top; }
 .facts tr:first-child > * { border-top: 0; }
+.facts a { padding-block: 12px; }
 .facts th { width: 34%; padding-right: 14px; font-weight: 600; }
 
 ol.steps { margin: 0 0 20px; padding: 0; list-style: none; counter-reset: n; }

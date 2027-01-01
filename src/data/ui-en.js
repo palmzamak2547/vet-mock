@@ -6163,6 +6163,7 @@ export default {
   "ข้อมูลในบัญชียังอยู่ครบ": "Everything in the account stays",
   "ลืมออกจากเครื่องคนอื่น หรือสงสัยว่ามีคนอื่นเข้าบัญชีนี้": "For a device you forgot, or if someone else may be signed in",
   "กู้คืนไม่ได้ ดาวน์โหลดข้อมูลไว้ก่อน": "It cannot be undone. Download your data first",
+  "(ปาล์ม) เป็นผู้ริเริ่มและพัฒนา VetMock มาจนถึงปัจจุบัน ร่วมกับผู้ร่วมพัฒนาคนอื่นๆ": "(Palm) started VetMock and has developed it ever since, with other contributors",
   "นิสิตสัตวแพทย์ จุฬาฯ รุ่น": "Made at Chula by the veterinary students of",
   "ทำให้รุ่นน้อง รุ่นพี่ และเพื่อนร่วมห้อง": "for the classes below, above and beside them",
   "ผลคะแนน": "Results",

@@ -68,6 +68,12 @@ test('every line stands in both languages', () => {
   }
 });
 
+test('the article about VetMock names its maker once in each language, and no other page repeats the link', () => {
+  const links = (html) => [...html.matchAll(/<p lang="(th|en)"><a href="(https:\/\/anuthindanoi\.com[^"]*)">([^<]*)<\/a>/g)].map((m) => m.slice(1));
+  assert.deepEqual(links(read('about-vetmock.html')), [['th', 'https://anuthindanoi.com/th/', 'อนุทิน ดาน้อย'], ['en', 'https://anuthindanoi.com/', 'Anuthin Danoi']]);
+  for (const [name, html] of pages) assert.equal(html.split('anuthindanoi.com').length - 1, name === 'about-vetmock.html' ? 2 : 0, name);
+});
+
 test('the words follow the site: no emoji, typed arrows, dashes or dots as separators', () => {
   for (const [name, html] of pages) {
     const body = html.slice(html.indexOf('<body>')).replace(/<[^>]*>/g, ' ');
