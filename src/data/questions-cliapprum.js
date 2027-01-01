@@ -291,8 +291,8 @@ export const QB_CLIAPPRUM = [
               'Cecal dilatation แบบ simple (apex ยังชี้ caudal ตามเดิม)',
               'Cecal dislocation/retroflexion (body + apex พลิกไป cranial)',
               'การตั้งท้องเดือนที่ 9 คลำเจอลูกดันมาทางทวารหนัก'],
-    answer: 2,
-    explain: '**Cecal dislocation/retroflexion** (CDD subtype):\n\n📋 Pathophysiology:\n• Normal cecum: apex points caudally toward pelvic inlet\n• **Dilatation**: cecum distended with gas/fluid, apex still caudal, palpable at right flank\n• **Dislocation/retroflexion**: ทั้ง body + apex รุดไปทาง cranial (90-180° flip)\n  → palpable cecal apex via rectal palpation (because body+apex flipped over the rectum)\n\n💡 Differential by rectal palpation:\n• คล่ำเจอ cecal apex ทางทวาร = **dilatation** (apex still caudal)\n• คล่ำพบ cecal apex ที่ทวาร bulging towards rectum = **dislocation**\n\n💡 Surgical correction:\n• เปิดช่องท้องเพื่อแก้ไข ventral retroflexion (พบ body + apex อยู่นอก supraomental recess)\n• นำ 2 ส่วน (body + apex) ลอกออก ช่องท้องพันท้องที\n• **Typhlotomy** = ผ่าตัดเปิด cecum drain content + decompress, แก้ไข cecal retroflexion ที่ cecal apex\n\n💡 **Cecal dilatation alone** ไม่พบ apex ทางทวาร เมื่อเป็นแบบ simple dilatation',
+    answer: 1,
+    explain: 'Simple cecal dilatation: cecum ขยายและ apex ถูกดันไปทาง caudal เข้า pelvic inlet จึงคลำ apex ได้ทางทวาร (ลักษณะคล้ายลูกโป่งยาว/หมอนข้าง ด้านขวาของ midline). Cecal retroflexion/torsion: apex พลิกชี้ไปทาง cranial คลำไม่ถึง apex แต่อาจคลำ body ของ cecum วางขวางหน้า pelvic inlet',
     verified: 'Sunsun84 p.2 Cecal dilatation & dislocation section, ตี่ Cecal apex โดยทวาร' },
 
   { id: 2119, subject: 'cliapprum', topic: 'gi-surgery-sawita', year: 4,
@@ -320,7 +320,7 @@ export const QB_CLIAPPRUM = [
               'ปกติ 4.0-5.0 เป็นกรดอ่อนตามธรรมชาติ, acidosis = pH <2.0',
               'ปกติ 8.5-10 เป็นด่างตลอดเวลา, acidosis = pH <7.0'],
     answer: 0,
-    explain: 'Ruminal fluid pH (Sunsun84 + textbook):\n\n• **Normal: pH 5.5-7.5** ⭐ (mostly 6.0-7.0 between feedings)\n• **Acidosis: pH <5.5** = clinical lactic acidosis\n  - Cause: grain engorgement (Streptococcus bovis → lactic acid)\n  - Subacute: pH 5.0-5.5 (intermittent, SARA)\n  - Acute: pH <5.0 (rapid onset, severe)\n• **Alkalosis: pH >7.0** = inactivate rumen (often after rumen washout / spoiled feed)\n\n💡 Diagnostic tools (apart from pH):\n1. **Methylene blue test**: เติม methylene blue ใน rumen fluid, ดูเปลี่ยนสี\n   - Normal: 3-6 min discoloration (moderate bact activity)\n   - <3 min: bact เยอะมาก (acidosis, over-fermentation)\n   - >6 min: bact ไม่ทำงาน (inactive rumen)\n2. **Sediment activity time**: pour rumen fluid in graduated cylinder\n   - Normal: complete sedimentation in 4-8 min\n3. **Gram stain**:\n   - Normal: predominantly gram(+)\n   - Gram(-) มากกว่า → rumen เป็นกรด (acidic shift kills gram(+) flora)\n4. **Protozoa motility**: \n   - Normal: active motile protozoa visible\n   - No protozoa = severe acidosis or after antibiotic',
+    explain: 'Rumen pH ปกติ 5.5-7.5 (roughage diet ~6-7), <5.5 บ่งชี้ lactic acidosis/grain overload, >7.0 บ่งชี้ inactive rumen. Gram stain: ปกติ Gram-negative เด่น, ใน acidosis shift เป็น Gram-positive (S. bovis, Lactobacillus)',
     verified: 'Sunsun84 p.3 Rumen fluid analysis section + standard textbook; cross-checked: Merck Vet Manual, Grain Overload in Ruminants (rumen pH <5.5 = acidosis; normal 6-7 roughage / 5.5-6 grain) (2026-08-29)' },
 
   { id: 2121, subject: 'cliapprum', topic: 'gi-surgery-sawita', year: 4,
@@ -451,8 +451,8 @@ export const QB_CLIAPPRUM = [
     tags: ['gram-stain', 'flora-shift'], type: 'mcq',
     q: 'ใน rumen fluid ปกติ Gram stain แสดง predominant flora แบบใด, การ shift มี gram-negative มากขึ้นบอกอะไร',
     options: ['ปกติ G(+), shift G(-) = alkalosis', 'ปกติ G(+), shift G(-) = acidosis', 'ปกติ G(-), shift G(+) = acidosis', 'ปกติ ไม่มี bacteria'],
-    answer: 1,
-    explain: 'Rumen flora gram stain:\n\n• **Normal: Gram-positive predominant** (Streptococcus, Lactobacillus ตามปกติ บางส่วน + cellulolytic)\n• **Acidosis shift**: Gram(-) เพิ่ม + Gram(+) ลด ⭐\n  - Streptococcus bovis บูม → lactic acid\n  - pH ลด, กลำลายเซลล์ Gram(+)\n  - Endotoxin จาก Gram(-) → laminitis sequela\n\n💡 Diagnostic value:\n• Cowside Gram stain ของ rumen fluid (orogastric tube + slide)\n• ใช้ประเมิน acidosis indirect (เสริม pH measurement)\n• Limitation: smear quality + reader experience\n\n💡 Clinical correlate:\n• Healthy: G(+) protozoa visible motile\n• SARA: G(-) เพิ่ม, protozoa decreased motility\n• Acute acidosis: G(-) dominant, protozoa absent',
+    answer: 2,
+    explain: 'Rumen fluid ปกติมี Gram-negative bacteria เด่น เมื่อเกิด grain overload/lactic acidosis จะ shift เป็น Gram-positive (Streptococcus bovis ตามด้วย Lactobacillus) และความหลากหลายของแบคทีเรียลดลง ร่วมกับ rumen pH <5.5 และ protozoa ลดลง/หายไป',
     verified: 'อ.ธนศักดิ์ GI Disorder + standard ruminant lab medicine' },
 
   { id: 2132, subject: 'cliapprum', topic: 'gi-vdtt', year: 4,
@@ -696,7 +696,7 @@ export const QB_CLIAPPRUM = [
       'มากกว่า 30 นาที (rumen ตาย)',
     ],
     answer: 0,
-    explain: 'Methylene blue reduction time: น้อยกว่า 3 นาที = Grain engorgement (acidosis) เพราะ gram-negative bacteria เพิ่ม metabolize เร็วเกินปกติ. 3-6 นาที = ปกติ. มากกว่า 6 นาที = inactive rumen หรือ fiber ไม่พอ',
+    explain: 'Methylene blue reduction time <3 นาที = bacterial activity สูงผิดปกติ พบใน grain engorgement ซึ่ง flora shift เป็น Gram-positive (S. bovis, Lactobacillus); 3-6 นาที = ปกติ; >6 นาที = inactive rumen',
     verified: 'Clin approach final TJ p3 Vet 85 #8',
     sourcePages: [{ doc: 'clin-approach-final-tj', edition: '7p', page: 3 }] },
 
@@ -1633,13 +1633,13 @@ export const QB_CLIAPPRUM = [
     tags: ['ruminal-contraction', 'rate', 'normal'], type: 'mcq',
     q: 'อัตราการบีบตัวของ rumen (ruminal contraction) ปกติในวัว (Vet 84)',
     options: [
-      '1-2 ครั้งต่อ 3 นาที (เปลี่ยนตามชนิดอาหาร)',
+      '1-3 ครั้งต่อ 1 นาที (เปลี่ยนตามชนิดอาหาร)',
       '5 ครั้งต่อ 1 นาที (รวดเร็วเหมือน peristalsis)',
       '10 ครั้งต่อ 1 นาที (สูงสุดในหมูสัตว์เคี้ยวเอื้อง)',
       'ไม่บีบตัว เคลื่อนไหวด้วย gravity ขณะเคี้ยวเอื้อง',
     ],
     answer: 0,
-    explain: 'Ruminal contraction rate ปกติ = **1-2 ครั้งต่อ 3 นาที** (~0.5-1 ครั้ง/นาที). เปลี่ยนแปลงตามประเภทอาหาร: roughage มาก → contractions แรง + ช้า, concentrate มาก → contractions อ่อน. Hypermotility มักพบใน foamy bloat early phase + functional gastric stenosis. Hypomotility (atony) มักพบใน foamy bloat late phase + fiber ไม่พอ/สับละเอียดเกิน',
+    explain: 'Ruminal contraction ปกติในวัว ~1-3 ครั้ง/นาที (ฟังที่ left paralumbar fossa อย่างน้อย 2-3 นาที) roughage มาก contraction แรงกว่า concentrate มาก contraction อ่อนลง; hypermotility พบใน frothy bloat ระยะแรก, hypomotility/atony พบใน bloat ระยะท้าย, hypocalcemia, acidosis',
     verified: 'TJ p3 Vet 84 #1' },
 
   { id: 5078, subject: 'cliapprum', topic: 'mahahon-cliapprum-givdtt', year: 4,

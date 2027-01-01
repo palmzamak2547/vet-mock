@@ -24,13 +24,13 @@ export const QUESTIONS_Y5_EQUINE_2026 = [
     "type": "mcq",
     "q": "ต่อมเหงื่อที่พบทั่วผิวหนังส่วนที่มีขนของม้าเป็นชนิดใด และเหงื่อมีลักษณะอย่างไร",
     "options": [
-      "Apocrine gland เหงื่อข้นเหนียวและมีกลิ่นมากกว่า",
+      "Apocrine gland หลั่งเหงื่อปริมาณมากที่มี latherin ใช้ระบายความร้อน",
       "Eccrine gland เหงื่อใสกว่าและช่วยระบายความร้อนได้ดี",
       "Sebaceous gland หลั่งไขมันเคลือบเส้นขนให้เงางาม",
       "Ceruminous gland หลั่งสารคล้ายขี้ผึ้งในช่องหูชั้นนอก"
     ],
     "answer": 0,
-    "explain": "ม้ามีต่อมเหงื่อ 2 ชนิด ชนิดที่กระจายอยู่ทั่วผิวหนังส่วนที่มีขนคือ apocrine gland เหงื่อที่ได้จึงข้นเหนียวและมีกลิ่นมากกว่า\n\n❌ ทำไมข้ออื่นผิด\n— Eccrine gland = ต่อมเหงื่ออีกชนิดของม้าจริง แต่จำกัดอยู่ที่ glabrous skin กับกีบ อยู่ตื้นกว่า เหงื่อใส ใช้ระบายความร้อน ไม่ใช่ชนิดของผิวหนังที่มีขน\n— Sebaceous gland = ต่อมไขมัน ไม่ใช่ต่อมเหงื่อ\n— Ceruminous gland = ต่อมดัดแปลงในช่องหู ไม่ได้กระจายอยู่ทั่วผิวหนัง\n\n💡 มีขน = apocrine ข้นและมีกลิ่น, ไม่มีขนกับกีบ = eccrine ใสและระบายความร้อน",
+    "explain": "ต่อมเหงื่อในผิวหนังส่วนที่มีขนของม้าเป็น apocrine (epitrichial) gland และเป็นกลไกระบายความร้อนหลักของม้า เหงื่อมีปริมาณมาก โปรตีนต่ำ อิเล็กโทรไลต์สูง และมี latherin ทำให้เป็นฟองตรงจุดที่มีการเสียดสี Sebaceous และ ceruminous gland ไม่ใช่ต่อมเหงื่อ",
     "verified": "Equine Dermatology น.4",
     "sourceType": "lecture-derived",
     "source": "Equine Dermatology lecture deck (Vet 85)",
@@ -1347,7 +1347,7 @@ export const QUESTIONS_Y5_EQUINE_2026 = [
       "ขนพื้นสีทองร่วมกับแผงคอและหางสีขาวทั้งหมด"
     ],
     "answer": 0,
-    "explain": "Dun หรือ buckskin มีเส้นดำพาดกลางหลังและลายบั้งที่ขาเรียก leg barring ซึ่งเป็นสีที่เจอบ่อยในไทย ลักษณะในตัวเลือกอื่นตรงกับ grey แบบ flea bitten, piebald",
+    "explain": "ม้าสี dun มี primitive markings คือเส้นดำพาดกลางหลัง (dorsal stripe) และลายบั้งที่ขา (leg barring) เสมอ ต่างจาก buckskin ที่เกิดจาก cream gene บนสี bay ซึ่งตัวสีทองแผงคอหางดำแต่โดยทั่วไปไม่มีเส้นกลางหลัง ส่วนขนพื้นสีทองกับแผงคอหางขาวคือ palomino",
     "verified": "Equine Med 85 น.3",
     "sourceType": "lecture-derived",
     "source": "Equine Med deck (Vet 85)"
@@ -2415,7 +2415,7 @@ export const QUESTIONS_Y5_EQUINE_2026 = [
       "Tabanus spp. เหลือบดูดเลือด"
     ],
     "answer": 2,
-    "explain": "Musca domestica เป็นพาหะของ H. muscae และ S. megastoma ส่วน Stomoxys calcitrans เป็นพาหะของ H. microstoma การจำเป็นคู่แบบนี้ช่วยกันสับสนระหว่าง Habronema สองชนิด",
+    "explain": "Musca domestica เป็นพาหะของ Habronema muscae และ Draschia megastoma ส่วน Stomoxys calcitrans เป็น intermediate host ของ H. microstoma การจำเป็นคู่แบบนี้ช่วยกันสับสนระหว่าง Habronema สองชนิด",
     "verified": "Equine Med 85 น.13",
     "sourceType": "lecture-derived",
     "source": "Equine Med deck (Vet 85)"
@@ -2830,11 +2830,11 @@ export const QUESTIONS_Y5_EQUINE_2026 = [
     "options": [
       "Tabanus spp.",
       "Musca domestica",
-      "Stomoxys calcitrans",
+      "Ixodes spp.",
       "Culicoides spp."
     ],
     "answer": 0,
-    "explain": "vector ของ Trypanosoma evansi คือ Tabanus ส่วน Musca domestica และ Stomoxys calcitrans เป็นพาหะของ Habronema คนละชนิดกัน การวินิจฉัยใช้ blood smear ย้อม Giemsa ซึ่งมี specificity สูง",
+    "explain": "T. evansi ติดต่อแบบ mechanical transmission ผ่านแมลงดูดเลือด โดยพาหะหลักคือ Tabanus spp. (เหลือบ) และ Stomoxys calcitrans (แมลงวันคอก) ส่วน Musca domestica เป็นพาหะของ Habronema muscae และ Culicoides ไม่ใช่พาหะสำคัญของ surra วินิจฉัยด้วย Giemsa-stained blood smear",
     "verified": "Equine Med 85 น.14",
     "sourceType": "lecture-derived",
     "source": "Equine Med deck (Vet 85)"
@@ -3736,10 +3736,10 @@ export const QUESTIONS_Y5_EQUINE_2026 = [
       "4 ตำแหน่ง",
       "8 ตำแหน่ง",
       "10 ตำแหน่ง",
-      "6 ตำแหน่ง"
+      "7 ตำแหน่ง"
     ],
     "answer": 3,
-    "explain": "ultrasound สำคัญมากในม้าและใช้ FLASH protocol ซาวน์ 6 ตำแหน่ง โดยต้องรวม cranial ventral thorax ด้วยเพราะม้าเกิด diaphragmatic hernia ได้",
+    "explain": "FLASH (fast localized abdominal sonography of horses) ตรวจ 7 ตำแหน่ง ได้แก่ ventral abdomen, gastric window, splenorenal window, left middle third, duodenal window, right middle third และ cranial ventral thorax ซึ่งต้องรวม cranial ventral thorax ด้วยเพราะม้าเกิด diaphragmatic hernia หรือ pleural effusion ได้",
     "verified": "Equine Med 85 น.17",
     "sourceType": "lecture-derived",
     "source": "Equine Med deck (Vet 85)"

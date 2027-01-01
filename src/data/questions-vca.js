@@ -219,8 +219,8 @@ export const QB_VCA = [
     tags: ['drug', 'methemoglobin'], type: 'mcq',
     q: 'ปลามี methemoglobinemia (สีน้ำเงินคล้ำ) จาก nitrite สูง, รักษาด้วย',
     options: ['Methylene blue', 'Copper sulfate', 'Sodium chloride', 'Formalin', 'KMnO4'],
-    answer: 0,
-    explain: 'Methylene blue = reduce methemoglobin → hemoglobin, NaCl สูง competitive ลด nitrite uptake, MB เป็น direct antidote' },
+    answer: 2,
+    explain: 'Nitrite ถูกดูดซึมผ่าน chloride cell ที่เหงือกแล้วเปลี่ยน hemoglobin เป็น methemoglobin เลือดเป็นสีน้ำตาล การรักษาหลักคือเติม NaCl ให้ chloride สูงอย่างน้อย 6 เท่าของ nitrite เพื่อลดการดูดซึม ร่วมกับลดอาหารและเพิ่มออกซิเจน' },
 
   { id: 6064, subject: 'vca', topic: 'aquatic', year: 5, source: SRC,
     tags: ['drug', 'anesthesia'], type: 'mcq',
@@ -254,9 +254,9 @@ export const QB_VCA = [
   { id: 6074, subject: 'vca', topic: 'aquatic', year: 5, source: SRC,
     tags: ['anesthesia', 'depth'], type: 'mcq',
     q: 'fish anesthesia ขั้นที่ปลาหยุดว่ายแต่ยัง respiratory rate ลดลงเล็กน้อย เรียก stage ใด',
-    options: ['Stage 1: Light sedation', 'Stage 2: Excitation', 'Stage 3: Loss of equilibrium', 'Stage 4: Surgical anesthesia', 'Stage 5: Medullary collapse'],
-    answer: 3,
-    explain: 'Fish anesthesia 5 stages: 1=light sed, 2=deep sed, 3=loss equilib, 4=surgical (loss reflex/respiratory slow), 5=medullary collapse (death)' },
+    options: ['Stage 1: Light sedation', 'Stage 2: Deep sedation', 'Stage 3: Loss of equilibrium', 'Stage 4: Surgical anesthesia', 'Stage 5: Medullary collapse'],
+    answer: 1,
+    explain: 'ปลาที่หยุดว่าย (อยู่นิ่งถ้าไม่กระตุ้น) แต่ยังทรงตัวได้ และ opercular rate ลดลงเพียงเล็กน้อย = deep sedation (stage 2 ใน scheme 5 ขั้น: light sedation → deep sedation → loss of equilibrium → surgical anesthesia → medullary collapse). Stage 4 surgical anesthesia ต้องเสีย equilibrium ทั้งหมด ไม่ตอบสนองต่อสิ่งกระตุ้น และ opercular movement ช้า/น้อยลงมาก จึงไม่ตรงกับโจทย์; Excitation เป็นขั้นของบาง scheme เท่านั้น (เช่น ULAM) และมีลักษณะว่ายมากขึ้น ไม่ใช่หยุดว่าย' },
 
   { id: 6075, subject: 'vca', topic: 'aquatic', year: 5, source: SRC,
     tags: ['probiotic'], type: 'mcq',
@@ -426,9 +426,9 @@ export const QB_VCA = [
   { id: 6142, subject: 'vca', topic: 'exotic', year: 5, source: SRC,
     tags: ['reptile', 'fluid', 'dehydration'], type: 'mcq',
     q: 'งูอายุ 1 ปี dehydrate 7%, fluid ที่ใช้ rehydration คือ',
-    options: ['0.9% NaCl (NSS)', 'Half-strength saline (0.45%)', '5% Dextrose solution', 'Lactated Ringer\\\'s (LRS)', 'Hartmann\\\'s'],
+    options: ['0.9% NaCl (NSS)', 'Half-strength saline (0.45%)', '5% Dextrose solution', 'Lactated Ringer\\\'s (LRS)', '0.9% NaCl + 5% dextrose (D5NSS)'],
     answer: 3,
-    explain: 'LRS = isotonic + lactate buffer, เหมาะกับ reptile, route: ICe (intracoelomic) หรือ epicoelomic, maintenance 15-25 mL/kg/day' },
+    explain: 'LRS (Hartmann\'s) เป็น isotonic crystalloid ที่มี lactate buffer ใช้ rehydrate สัตว์เลื้อยคลานได้ ให้ทาง intracoelomic หรือ epicoelomic ส่วน 5% dextrose ไม่เหมาะเป็น replacement fluid เพราะกลายเป็น free water' },
 
   { id: 6143, subject: 'vca', topic: 'exotic', year: 5, source: SRC,
     tags: ['reptile', 'zoonosis', 'salmonella'], type: 'mcq',
@@ -525,7 +525,7 @@ export const QB_VCA = [
     q: '"Salt and pepper" lesion ใน mid-jejunum ของไก่ + bloody-tinged orange viscus, Eimeria species ใด',
     options: ['E. tenella', 'E. acervulina', 'E. necatrix', 'E. brunetti', 'E. maxima'],
     answer: 2,
-    explain: 'E. necatrix = mid small intestine "salt-and-pepper" (white spots = oocysts + red = hemorrhage), DDx: E. tenella = cecum (bloody), E. acervulina = duodenum "ladder", E. maxima = mid SI orange mucus' },
+    explain: 'E. necatrix ทำให้ลำไส้เล็กส่วนกลางพองโต เห็นจุดขาว (กลุ่ม schizont ขนาดใหญ่) ปนจุดเลือดออกแดงเป็นลาย salt-and-pepper ส่วน oocyst ของ E. necatrix พบเฉพาะใน ceca; DDx: E. tenella = ceca, E. acervulina = duodenum ladder lesion, E. maxima = mid SI orange mucus' },
 
   { id: 6203, subject: 'vca', topic: 'poultry', year: 5, source: SRC,
     tags: ['parasite', 'coccidia'], type: 'mcq',
@@ -561,14 +561,14 @@ export const QB_VCA = [
     q: 'ไก่เนื้ออายุ 4-6 สัปดาห์ swollen hock + lameness + tendinitis (synovitis), เชื้อใด',
     options: ['Colibacillosis', 'Staphylococcus', 'Fowl typhoid', 'Reovirus', 'Mycoplasma synoviae'],
     answer: 3,
-    explain: 'Avian reovirus = "viral arthritis/tenosynovitis" (VAS), gastrocnemius tendon rupture characteristic, Dx: PCR + serology, vaccine: live + killed in breeder' },
+    explain: 'Avian reovirus ทำให้เกิด viral arthritis/tenosynovitis ลักษณะเด่นคือ gastrocnemius tendon บวมหรือขาด ส่วน M. synoviae ทำให้ exudative synovitis ของ hock และ footpad ร่วมกับ sternal bursitis ต้องแยกด้วย PCR หรือ serology' },
 
   { id: 6212, subject: 'vca', topic: 'poultry', year: 5, source: SRC,
     tags: ['virus', 'IBH', 'adenovirus'], type: 'mcq',
     q: '"Inclusion body hepatitis" (IBH) ใน broiler, ballooning degeneration + eosinophilic intranuclear inclusion bodies, เชื้อใด',
     options: ['Adenovirus (FAV)', 'Coronavirus', 'Fowlpox virus', 'Paramyxovirus', 'Reovirus'],
     answer: 0,
-    explain: 'IBH = Fowl Adenovirus (FAdV serotype 4 ที่สำคัญ), liver pale + petechiae, intranuclear basophilic→eosinophilic IBs, co-infection with IBDV/CIAV → severe' },
+    explain: 'IBH เกิดจาก fowl adenovirus species D (serotype 2, 11) และ E (8a, 8b) พบ intranuclear inclusion bodies ใน hepatocytes ตับซีดมีจุดเลือดออก ส่วน FAdV-4 (species C) ทำให้ hepatitis-hydropericardium syndrome' },
 
   { id: 6213, subject: 'vca', topic: 'poultry', year: 5, source: SRC,
     tags: ['virus','ibd','Gumboro'], type: 'mcq',
@@ -661,8 +661,8 @@ export const QB_VCA = [
     tags: ['lab', 'biosafety'], type: 'mcq',
     q: 'การทำงานกับ avian influenza H5N1 ใน lab ต้องใช้ biosafety cabinet class ใด',
     options: ['Class I', 'Class II', 'Class III', 'No cabinet needed', 'Open bench'],
-    answer: 2,
-    explain: 'HPAI H5N1 = BSL-3 enhanced (BSL-3+), class III BSC = sealed glove box, negative pressure, zoonotic + pandemic potential, OIE/WHO guidelines\n\n💡 full enclosure' },
+    answer: 1,
+    explain: 'HPAI H5N1 จัดเป็นงาน BSL-3 enhanced ขั้นตอนที่ก่อละอองทำใน Class II BSC ที่ผ่านการรับรอง ร่วมกับ PPE ระดับสูง เช่น PAPR Class III BSC ใช้กับเชื้อระดับ BSL-4 ใน cabinet laboratory' },
 
   // ─── Neuro / Vitamin Deficiency ──────────────────────────
   { id: 6250, subject: 'vca', topic: 'poultry', year: 5, source: SRC,
@@ -772,8 +772,8 @@ export const QB_VCA = [
     tags: ['mgmt', 'rotation'], type: 'mcq',
     q: 'หลักการ "rotation program" ของ anticoccidial drug ใน broiler, ลด resistance ทำอย่างไร',
     options: ['Change drug seasonally (เปลี่ยนตามฤดู)', 'Change drug periodically (per cycle)', 'Use one drug from start to slaughter', 'Use drug with starter site, use another with grower', 'Use one drug from day 1 to withdrawal'],
-    answer: 3,
-    explain: 'Shuttle program: เปลี่ยน drug ระหว่าง starter (chemical, e.g., diclazuril) → grower (ionophore, e.g., monensin) ใน cycle เดียว, slow resistance + leverage different MOA' },
+    answer: 1,
+    explain: 'Rotation program = เปลี่ยนชนิด anticoccidial ระหว่างฝูง/รอบการเลี้ยง (เช่น ทุก 4–6 เดือน) เพื่อลดการดื้อยา ส่วนการใช้ยาต่างชนิดใน starter กับ grower ภายในฝูงเดียวเรียก shuttle program' },
 
   { id: 6302, subject: 'vca', topic: 'poultry', year: 5, source: SRC,
     tags: ['mgmt', 'fowlpox', 'vector'], type: 'mcq',
@@ -884,10 +884,10 @@ export const QB_VCA = [
 
   { id: 6414, subject: 'vca', topic: 'swine', year: 5, source: SRC,
     tags: ['virus', 'PED', 'piglet'], type: 'mcq',
-    q: 'ลูกหมู <1 wk diarrhea (yellow watery) + vomiting + dehydration, mortality 50-100%, histopath: villous atrophy + crypt elongation, เชื้อ',
+    q: 'ลูกหมู <1 wk diarrhea (yellow watery) + vomiting + dehydration, mortality 50-100%, histopath: villous atrophy + crypt elongation, ตรวจอุจจาระด้วย RT-PCR พบ PEDV, เชื้อ',
     options: ['การติดเชื้อ Salmonella', 'Coccidiosis (บิด)', 'Hepatonecrosis', 'การติดเชื้อ TGE', 'Porcine epidemic diarrhea'],
     answer: 4,
-    explain: 'PED virus (Coronavirus), suckling <1 wk severe diarrhea + dehydration + 100% mortality, TGE คล้ายแต่ rare ปัจจุบัน, prevention: feedback (intestinal homogenate) + vaccine ใน sow → milk antibody' },
+    explain: 'PEDV (Alphacoronavirus) ทำให้ท้องเสียรุนแรง อาเจียน และ villous atrophy ในลูกสุกรดูดนม อัตราตายสูงในฝูงที่ไม่มีภูมิ อาการแยกจาก TGE ไม่ได้ ต้องยืนยันด้วย PCR' },
 
   { id: 6415, subject: 'vca', topic: 'swine', year: 5, source: SRC,
     tags: ['virus', 'mulberry-heart'], type: 'mcq',
@@ -945,17 +945,17 @@ export const QB_VCA = [
 
   { id: 6453, subject: 'vca', topic: 'swine', year: 5, source: SRC,
     tags: ['gi', 'gastric-ulcer', 'pars-esophagea'], type: 'mcq',
-    q: 'หมู finishing ตายฉับพลัน, stomach ulcer ที่ pars esophagea + hemorrhage ใน lumen, prevention',
+    q: 'หมู finishing ตายฉับพลัน กระเพาะมีเลือดในลูเมน แผลในกระเพาะของสุกรพบบ่อยที่สุดที่ตำแหน่งใด',
     options: ['Body portion ulcer', 'Pars esophagea ulcer', 'Diverticulum ventriculi', 'Pyloric ulcer', 'Cardiac ulcer'],
     answer: 1,
-    explain: 'Gastric ulcer ที่ pars esophagea (squamous portion), risk: fine particle feed (<400 μm), high-energy diet, stress, fasting, prevention: coarse pellet + fiber + continuous feed access, Helicobacter suis ก็มี role\n\n💡 coarse particle feed (>700 μm) + adequate fiber + reduce stress\n\n💡 gastric ulcer' },
+    explain: 'Gastric ulcer ในสุกรเกิดที่ pars esophagea (ส่วน squamous ที่ไม่มีต่อม) ปัจจัยเสี่ยงหลักคืออาหารบดละเอียด (เฉลี่ยต่ำกว่าประมาณ 700 μm) การอดอาหารเป็นช่วง และความเครียด ป้องกันด้วยอาหารบดหยาบขึ้น (roller mill) ให้อาหารต่อเนื่อง และลดความเครียด' },
 
   { id: 6454, subject: 'vca', topic: 'swine', year: 5, source: SRC,
     tags: ['gi', 'rotavirus'], type: 'mcq',
     q: 'ลูกหมูดูดนม + post-wean diarrhea ~ABO blood-tinged, ไม่มี aerobiosis (ทำให้แยกง่ายจาก E. coli), เชื้อ',
     options: ['Rotavirus', 'PED', 'E. coli (ETEC)', 'Clostridium perfringens C', 'Coccidia'],
-    answer: 0,
-    explain: 'Rotavirus = dsRNA Reovirus, 3-day-3-week piglet, self-limiting (3-5 days), key: NO bloody diarrhea (vs C. perfringens C), Dx: PCR, ELISA antigen, vaccine: live oral (limited)' },
+    answer: 3,
+    explain: 'C. perfringens type C ทำให้เกิด hemorrhagic necrotic enteritis ในลูกหมูดูดนมอายุ 1 ถึง 3 วัน ท้องเสียปนเลือดและตายเร็ว ป้องกันด้วยวัคซีน toxoid ในแม่สุกร ส่วน rotavirus ทำให้ท้องเสียเป็นน้ำ ไม่ปนเลือด' },
 
   // ─── Lab Diagnosis ────────────────────────────────────────
   { id: 6460, subject: 'vca', topic: 'swine', year: 5, source: SRC,
@@ -970,7 +970,7 @@ export const QB_VCA = [
     q: 'แยก PRRS Type 1 (EU) จาก Type 2 (NA/HP-PRRSV) ใน routine lab ใช้',
     options: ['Virulent factor assay', 'Nucleotide sequencing of ORF5', 'Origin of virus', 'Surface antigen ELISA', 'Hemagglutination'],
     answer: 1,
-    explain: 'Type 1 (Lelystad-like, EU) vs Type 2 (NA + HP-PRRSV from China 2010) แยกด้วย ORF5/ORF7 sequence + phylogeny, TH = Type 2 dominant\n\n💡 or ORF7' },
+    explain: 'PRRSV-1 (EU, Lelystad-like) และ PRRSV-2 (NA รวม HP-PRRSV ที่ระบาดในจีนตั้งแต่ 2006) แยกกันได้ด้วย RT-PCR เฉพาะ genotype และการหาลำดับเบส ORF5/ORF7 ร่วมกับ phylogenetic analysis ในไทยพบ PRRSV-2 เป็นหลัก' },
 
   // ─── Drugs / Vaccines ────────────────────────────────────
   { id: 6470, subject: 'vca', topic: 'swine', year: 5, source: SRC,
@@ -985,7 +985,7 @@ export const QB_VCA = [
     q: 'ลูกหมูดูดนม 3-5 วัน, supplement สำคัญที่ป้องกัน anemia ของลูกหมู, ฉีด',
     options: ['Vitamin supplement', 'Sodium acetate', 'Ivermectin ฉีด', 'Iron dextran IM', 'Ferrous sulfate'],
     answer: 3,
-    explain: 'Piglet iron deficiency anemia พบบ่อย (sow milk Fe ต่ำ + rapid growth), Iron dextran IM 200 mg ที่อายุ 3-7 วัน = standard, ป้องกัน hemolytic anemia + improve weight gain\n\n💡 Fe 100-200 mg' },
+    explain: 'ลูกสุกรดูดนมขาดเหล็กง่ายเพราะสำรองเหล็กต่ำ นมแม่มีเหล็กน้อย และโตเร็ว ทำให้เกิด microcytic hypochromic anemia; มาตรฐานคือฉีด iron dextran 200 mg Fe IM ภายใน 2–3 วันแรกหลังคลอด' },
 
   // ─── Management / Reproduction ───────────────────────────
   { id: 6480, subject: 'vca', topic: 'swine', year: 5, source: SRC,
@@ -1038,21 +1038,21 @@ export const QB_VCA = [
     q: 'ผสม amoxicillin 50% (กิน 10 mg/kg) ใน feed, หมู 1,000 kg น้ำหนักรวม กินอาหาร 250 ppm, ใช้ amoxicillin power กี่กรัม',
     options: ['125 g', '250 g', '500 g', '750 g', '1,000 g'],
     answer: 2,
-    explain: 'ppm ในอาหารผสมยาหมายถึงความเข้มข้นของตัวยาสำคัญ ไม่ใช่ของผงที่ชั่ง\n\n250 ppm = 250 mg active ต่ออาหาร 1 kg คูณอาหาร 1,000 kg = 250,000 mg = 250 g active\nผลิตภัณฑ์เป็น amoxicillin 50% จึงต้องชั่งผงเป็นสองเท่าของตัวยา = 500 g powder\n\n💡 ด่านที่พลาดกันคือลืมหารด้วยความแรงของผลิตภัณฑ์ ถ้าตอบ 250 g คือตอบน้ำหนักของตัวยา ไม่ใช่น้ำหนักผงที่ต้องชั่งจริง' },
+    explain: 'อาหาร 1,000 kg ผสมยา 250 ppm ต้องใช้ตัวยา 250 mg/kg คูณ 1,000 kg เท่ากับ 250 g เมื่อผลิตภัณฑ์เป็น amoxicillin 50% ต้องชั่งผง 500 g' },
 
   { id: 6501, subject: 'vca', topic: 'swine', year: 5, source: SRC,
     tags: ['calc', 'colistin', 'ppm'], type: 'mcq',
     q: 'colistin 100 mg/g, ผสมใน 2 ตัน (2,000 kg) feed, ความเข้มข้นเท่าไหร่ ppm',
     options: ['100 ppm', '200 ppm', '500 ppm', '1,000 ppm', '10,000 ppm'],
     answer: 0,
-    explain: '2 kg colistin powder × 100 mg/g = 200,000 mg = 200 g active, 200 g / 2,000,000 g feed = 100 ppm (mg/kg), 1 ppm = 1 mg/L (water) = 1 mg/kg (feed)' },
+    explain: 'ผง colistin 100 mg/g จำนวน 2 kg มีตัวยา 200 g ผสมในอาหาร 2,000 kg ได้ 200,000 mg/2,000 kg เท่ากับ 100 mg/kg หรือ 100 ppm' },
 
   { id: 6502, subject: 'vca', topic: 'swine', year: 5, source: SRC,
     tags: ['calc', 'farrowing-rate'], type: 'mcq',
     q: 'ฟาร์ม sow 1,000 ตัว, breeding cycle 5 mo (1.92 litters/sow/year), farrowing rate 80%, จำนวน sow farrow ปีละกี่ตัว',
     options: ['1,800', '1,920', '2,222', '2,400', '3,333'],
     answer: 1,
-    explain: 'Litter/sow/year = 1.92 (5 mo cycle = ~1 litter / 5.2 mo, บวก wean-to-service ~2.4 litter/sow/year ทั่วไป), 1,000 sow × 1.92 = 1,920 farrow/year (assuming 100%), Farrowing rate 80% = sow ไม่คลอด ~20% (มา service ใหม่)' },
+    explain: 'รอบการผลิต 5 เดือนได้ 12/5 = 2.4 รอบต่อแม่ต่อปี คูณ farrowing rate 80% ได้ 1.92 ครอกต่อแม่ต่อปี แม่สุกร 1,000 ตัวจึงคลอด 1,920 ครั้งต่อปี' },
 
   // ═══════════════════════════════════════════════════════════
   // 🐎 EQUINE — ม้า (~45 Qs from 18 pages)
@@ -1155,7 +1155,7 @@ export const QB_VCA = [
     q: 'ม้าวิ่งแล้วได้ยินเสียง "roaring" หายใจเข้า, ส่งกล้องตรวจ larynx ด้วย endoscope, เป็น',
     options: ['Tracheal collapse', 'Aspiration pneumonia', 'Guttural pouch tympany', 'Left laryngeal hemiplegia (roarer)', 'Exercise-induced pulmonary hemorrhage'],
     answer: 3,
-    explain: 'Left laryngeal hemiplegia (LLH) = recurrent laryngeal nerve (RLN) paralysis, left side >> right (longer course around aortic arch), → arytenoid cartilage hemiplegia, "roarer" classic, Tx: tie-back + tie-forward (laryngoplasty)' },
+    explain: 'Left laryngeal hemiplegia (recurrent laryngeal neuropathy) ทำให้ arytenoid ด้านซ้ายไม่ abduct เกิดเสียง roaring ขณะหายใจเข้าตอนออกกำลัง; Tx หลัก: prosthetic laryngoplasty (tie-back) ± ventriculectomy/ventriculocordectomy ส่วน tie-forward ใช้กับ DDSP' },
 
   // ─── Diagnostic / Lab ─────────────────────────────────────
   { id: 6660, subject: 'vca', topic: 'equine', year: 5, source: SRC,
@@ -1202,7 +1202,7 @@ export const QB_VCA = [
     q: 'ม้าตั้งท้อง, ultrasound วัด crown-rump length 11 mm + fetal heartbeat, estimate gestational age',
     options: ['25 days', '40 days', '60 days', '80 days', '100 days'],
     answer: 1,
-    explain: 'Approximate fetal age (days) = (CRL_mm × 3) + 21 = 33+21 = 54 ≈ 40 d (early), 11 mm CRL ≈ 40 days, accuracy ±5 days, used in mid-gestation US' },
+    explain: 'ในม้าพบ embryo proper ราววันที่ 20 ถึง 21 และควรเห็น heartbeat ภายในวันที่ 25 ความยาวเอ็มบริโอเพิ่มเร็วในช่วงวันที่ 20 ถึง 40 การประเมินอายุควรเทียบกับตารางการเจริญของ conceptus' },
 
   { id: 6691, subject: 'vca', topic: 'equine', year: 5, source: SRC,
     tags: ['repro', 'PMSG', 'eCG'], type: 'mcq',
@@ -1286,10 +1286,10 @@ export const QB_VCA = [
   // ─── Vaccine ──────────────────────────────────────────────
   { id: 6801, subject: 'vca', topic: 'ruminant', year: 5, source: SRC,
     tags: ['vaccine', 'brucella', 'S19'], type: 'mcq',
-    q: 'Brucella vaccine S19 ใช้กับโคสาว (heifer) อายุที่เหมาะสม',
+    q: 'วัคซีนเชื้อเป็นชนิดใดใช้ฉีดลูกโคเพศเมีย (calfhood vaccination) เพื่อป้องกันโรคแท้งติดต่อ',
     options: ['Anthrax', 'BVD', 'Brucella S19', 'Hemorrhagic septicemia', 'Foot and mouth disease'],
     answer: 2,
-    explain: 'B. abortus S19 = live attenuated, ฉีดในลูกโคสาว 4-12 mo (calfhood vaccination), IM/SC, ภูมิตลอดชีวิต, ห้ามใน adult cow (abortion + persistent infection in CL)\n\n💡 heifer 4-12 mo' },
+    explain: 'B. abortus S19 เป็นวัคซีนเชื้อเป็นอ่อนฤทธิ์ ฉีดในลูกโคเพศเมียตามช่วงอายุ calfhood vaccination ไม่ฉีดในแม่โคตั้งท้องเพราะทำให้แท้งได้' },
 
   { id: 6802, subject: 'vca', topic: 'ruminant', year: 5, source: SRC,
     tags: ['vaccine','fmd'], type: 'mcq',
@@ -1339,7 +1339,7 @@ export const QB_VCA = [
     q: 'การใช้ "rumen magnet" ในโคใช้เพื่อ',
     options: ['Stomach reflux', 'Trocar cannula', 'Emasculator', 'Ruminal trochar', 'Magnet introducer'],
     answer: 4,
-    explain: 'Rumen magnet (alnico/ferrite cylinder) ป้องกัน traumatic reticuloperitonitis (TRP), กลืนลงไปอยู่ที่ reticulum, attract metal foreign body, prevention or therapeutic' },
+    explain: 'Rumen magnet ป้อนทางปากด้วย magnet introducer (balling gun) ให้ไปอยู่ใน reticulum เพื่อดูดวัตถุโลหะและป้องกัน traumatic reticuloperitonitis นิยมให้โคทุกตัวเมื่ออายุราว 1 ปี' },
 
   // ─── Lab / Diagnosis ──────────────────────────────────────
   { id: 6820, subject: 'vca', topic: 'ruminant', year: 5, source: SRC,
@@ -1468,9 +1468,9 @@ export const QB_VCA = [
   { id: 6861, subject: 'vca', topic: 'ruminant', year: 5, source: SRC,
     tags: ['neuro', 'PEM', 'thiamine'], type: 'mcq',
     q: 'แพะอายุ 6 เดือน, circling + opisthotonus + cortical blindness, necropsy: gray matter necrosis + glitter cell, suspect',
-    options: ['Meningitis', 'Anencephaly', 'Porencephaly', 'Brain infection', 'Internal hydrocephalus'],
+    options: ['Meningitis', 'Polioencephalomalacia', 'Porencephaly', 'Brain infection', 'Internal hydrocephalus'],
     answer: 1,
-    explain: 'PEM = Polioencephalomalacia, thiamine (B1) deficiency / sulfur toxicity, cerebrocortical necrosis, Tx: thiamine HCl 10 mg/kg IV/IM q6h × 24h, UV autofluorescence of brain on necropsy\n\n💡 Polioencephalomalacia, thiamine deficiency' },
+    explain: 'PEM (cerebrocortical necrosis) เกิดจาก thiamine deficiency หรือ sulfur toxicosis อาการเด่น cortical blindness (menace response หายแต่ PLR ปกติ), stargazing, head pressing; ผ่าซากพบ cerebral cortex เนื้อตายที่เรืองแสงภายใต้ UV, Tx: thiamine HCl' },
 
   // ─── GI / Forestomach ─────────────────────────────────────
   { id: 6870, subject: 'vca', topic: 'ruminant', year: 5, source: SRC,
@@ -1498,8 +1498,8 @@ export const QB_VCA = [
     tags: ['gi', 'rumen', 'tympany'], type: 'mcq',
     q: 'โคหลังกินอาหารดิบ legume pasture, acute distension on left flank, respiratory distress, gas frothy bloat, Tx',
     options: ['Trocar cannula at rumen', 'Sodium bicarbonate', 'Mineral oil', 'Surfactant (poloxalene) + stomach tube', 'Above all'],
-    answer: 4,
-    explain: 'Frothy bloat (legume pasture) → poloxalene anti-foaming agent + stomach tube, life-threatening tympany → trocar (red Devon area) emergency, prevention: ionophore (monensin) + bloat-block' },
+    answer: 3,
+    explain: 'Frothy (legume) bloat รักษาด้วย antifoaming agent ทางปาก เช่น poloxalene 25 ถึง 50 g หรือน้ำมันพืช/mineral oil 250 ถึง 500 mL โดยให้ผ่าน stomach tube trocar ขนาดมาตรฐานมักระบายฟองที่หนืดไม่ได้ ถ้าวิกฤตอาจต้อง emergency rumenotomy' },
 
   // ─── Reproduction ─────────────────────────────────────────
   { id: 6880, subject: 'vca', topic: 'ruminant', year: 5, source: SRC,
@@ -1601,7 +1601,7 @@ export const QB_VCA = [
     q: 'rumination rate ที่ปกติของโค (chews/bolus)',
     options: ['10-20 chews/bolus', '20-40 chews/bolus', '40-60 chews/bolus', '60-80 chews/bolus', '80-100 chews/bolus'],
     answer: 2,
-    explain: 'Normal rumination: 40-60 chews/bolus, 50-70 boluses/day, 6-8 hr/day rumination, ลด → indicator of disease/stress (esp. acidosis, displacement, mastitis)\n\n💡 Normal 1-2 boluses/min' },
+    explain: 'โคปกติเคี้ยวประมาณ 40–60 ครั้งต่อ bolus สำรองเคี้ยวเอื้องหลายร้อย bolus ต่อวัน (ราว 400–500) รวมเวลาเคี้ยวเอื้อง 6–8 ชม./วัน การเคี้ยวเอื้องลดลงเป็นตัวบ่งชี้โรคหรือความเครียด เช่น acidosis, DA, mastitis' },
 
   { id: 6911, subject: 'vca', topic: 'ruminant', year: 5, source: SRC,
     tags: ['care', 'IV', 'jugular'], type: 'mcq',
@@ -1701,7 +1701,7 @@ export const QB_VCA = [
     q: 'core vaccine สำหรับสุนัข (DHPP) ประกอบด้วย',
     options: ['CPV + CDV + CAV-2 + CPiV', 'Bordetella alone', 'Leptospira only', 'Lyme disease vaccine', 'Rabies vaccine only'],
     answer: 0,
-    explain: 'Dog core (DHPP): CPV (parvovirus) + CDV (distemper) + CAV-2 (adenovirus 2) + CPiV (parainfluenza), บวก Rabies, "DA2PP" = combination, Lepto + Bordetella + Lyme = non-core, lifestyle-based\n\n💡 endemic' },
+    explain: 'DHPP (DA2PP) = CDV + CAV-2 + CPV-2 + CPiV; ตาม WSAVA core จริงคือ CDV, CAV-2, CPV-2 (+ rabies ในพื้นที่ endemic/กฎหมายบังคับ เช่นไทย) ส่วน CPiV, Bordetella, Leptospira, Lyme = non-core (lifestyle-based)' },
 
   { id: 7023, subject: 'vca', topic: 'dogcat', year: 5, source: SRC,
     tags: ['vaccine', 'rabies'], type: 'mcq',
@@ -1817,7 +1817,7 @@ export const QB_VCA = [
     q: 'สุนัข middle-aged, PU/PD + polyphagia + abdominal distension + alopecia + thin skin, Dx test',
     options: ['Insulin assay', 'Cortisol single random', 'LDDST', 'CBC alone', 'T4 only'],
     answer: 2,
-    explain: 'Cushing\'s (HAC): LDDST = gold standard screening, post-8h cortisol >1.4 = positive, differentiate PDH (95%) vs AT (5%) by HDDST + endogenous ACTH + abdominal US' },
+    explain: 'Cushing\'s (HAC) screening: LDDST, cortisol 8 h post-dex >1.4 µg/dL = positive; PDH ~85% vs adrenal tumor (AT) ~15%, แยกด้วย HDDST/endogenous ACTH/abdominal US' },
 
   { id: 7064, subject: 'vca', topic: 'dogcat', year: 5, source: SRC,
     tags: ['endocrine', 'feline-DM'], type: 'mcq',
@@ -1881,7 +1881,7 @@ export const QB_VCA = [
     q: 'แมวพันธุ์เปอร์เซีย male recurrent urethral obstruction, definitive surgery',
     options: ['Cystotomy (เปิดกระเพาะ)', 'Cystectomy', 'Penile amputation', 'Scrotal urethrostomy (in dog)', 'Perineal urethrostomy (PU)'],
     answer: 4,
-    explain: 'PU (perineal urethrostomy) ในแมว = surgical widening of urethra at penile-prostatic junction, for recurrent FLUTD obstruction, risk: ascending UTI, alternative: subcutaneous ureteral bypass (SUB) in cats' },
+    explain: 'Perineal urethrostomy (PU) ขยายท่อปัสสาวะส่วน pelvic urethra ในแมวเพศผู้ที่มี urethral obstruction ซ้ำจาก FLUTD ภาวะแทรกซ้อนสำคัญคือ stricture และ ascending UTI ส่วน SUB เป็นอุปกรณ์สำหรับ ureteral obstruction ไม่ใช่ urethral obstruction' },
 
   // ─── Orthopedic ───────────────────────────────────────────
   { id: 7080, subject: 'vca', topic: 'dogcat', year: 5, source: SRC,
@@ -1930,9 +1930,9 @@ export const QB_VCA = [
   { id: 7091, subject: 'vca', topic: 'dogcat', year: 5, source: SRC,
     tags: ['imaging', 'pneumothorax'], type: 'mcq',
     q: 'สุนัข trauma, suspect pneumothorax, best radiographic view',
-    options: ['Right lateral', 'Left lateral', 'Dorsoventral', 'Ventrodorsal', 'Horizontal'],
-    answer: 1,
-    explain: 'Pneumothorax: cardiac silhouette elevated from sternum + retracted lung border, standing-up horizontal beam most sensitive, DV view also good, Tx: thoracocentesis if respiratory distress + chest tube if recurrent\n\n💡 collapse lung up - elevated cardiac silhouette + pleural air' },
+    options: ['Right lateral', 'Left lateral', 'Dorsoventral', 'Ventrodorsal', 'Horizontal beam'],
+    answer: 4,
+    explain: 'Pneumothorax: horizontal beam radiograph ไวที่สุด เพราะอากาศลอยขึ้นด้านบนแยกปอดออกจากผนังอก; ใน lateral view ปกติเห็น cardiac silhouette ยกจาก sternum + retracted lung border; ถ้า respiratory distress ให้ thoracocentesis ก่อนถ่ายภาพ' },
 
   { id: 7092, subject: 'vca', topic: 'dogcat', year: 5, source: SRC,
     tags: ['imaging','gdv'], type: 'mcq',
@@ -1947,21 +1947,21 @@ export const QB_VCA = [
     q: 'cat injection-site sarcoma (FISS) ที่ recommended สำหรับ ฉีด vaccine (FeLV) ตำแหน่งใด',
     options: ['Skin scapular area', 'Lateral thoracic', 'Distal hindlimb', 'Lateral abdominal wall', 'Tail base'],
     answer: 2,
-    explain: 'FISS prevention: ฉีดที่ distal limb หรือ tail (amputation oncologic margin if FISS develops), "Right Rabies, Left Leukemia" mnemonic, NEVER between scapulae (poor surgical margin)\n\n💡 easier to amputate if FISS\n\n💡 right rear, below stifle' },
+    explain: 'FISS prevention: ฉีดที่ distal limb (หรือ tail) เพื่อให้ amputation ได้ clean margin; FeLV = distal left pelvic limb, rabies = distal right pelvic limb; ห้ามฉีด interscapular' },
 
   { id: 7101, subject: 'vca', topic: 'dogcat', year: 5, source: SRC,
     tags: ['anesthesia', 'cat-medetomidine'], type: 'mcq',
     q: 'แมวให้ medetomidine แต่ HR ต่ำ + bradycardia, reversal',
     options: ['Atropine', 'Adrenaline', 'Atipamezole', 'Crystalloid fluid', 'Colloid fluid'],
     answer: 2,
-    explain: 'α2-agonist (medetomidine, dexmed, xylazine) reversal: atipamezole IM (specific antagonist), same volume as medetomidine, ห้าม atropine routine ใน α2 bradycardia (vagal-mediated, atropine แค่ paradoxical)\n\n💡 ห้าม inject IV เร็ว → hypotension' },
+    explain: 'α2-agonist reversal: atipamezole IM; สุนัข = 5× dose medetomidine (ปริมาตรเท่ากัน), แมว = 2.5× dose (ครึ่งปริมาตรของ medetomidine 1 mg/mL); หลีกเลี่ยง atropine routine ใน α2-induced bradycardia' },
 
   { id: 7102, subject: 'vca', topic: 'dogcat', year: 5, source: SRC,
     tags: ['anesthesia', 'isoflurane-MAP'], type: 'mcq',
-    q: 'แมว 7 ปี under isoflurane, MAP <55 mmHg + sevoflurane stage 3 plane 2-3, Tx เพิ่ม MAP',
+    q: 'แมว 7 ปี under isoflurane, MAP <55 mmHg แม้ลด vaporizer และให้ crystalloid bolus 10 mL/kg แล้ว, Tx ต่อไปเพื่อเพิ่ม MAP',
     options: ['Atropine ฉีด IV', 'Dopamine 5-10 μg/kg/min', 'Dexamethasone IV', 'Adrenaline IV bolus', 'Bolus saline IV'],
     answer: 1,
-    explain: 'Anesthetic-induced hypotension: 1st check depth (lighten if too deep), 2nd fluid bolus 5-10 mL/kg, 3rd vasopressor (dopamine CRI, dobutamine, ephedrine, NE), maintain MAP >60' },
+    explain: 'Anesthetic hypotension: 1) ลด inhalant 2) crystalloid bolus ~10 mL/kg 3) ถ้ายังต่ำให้ positive inotrope/vasopressor, dopamine CRI 5-10 µg/kg/min มักเป็นตัวแรก, เป้า MAP >60 mmHg' },
 
   // ─── Reproduction / Pediatric ─────────────────────────────
   { id: 7110, subject: 'vca', topic: 'dogcat', year: 5, source: SRC,
@@ -1991,7 +1991,7 @@ export const QB_VCA = [
     q: 'สุนัข Chihuahua 2 yr, chronic pruritus + erythema + secondary pyoderma, Tx ที่ช่วยลด pruritus + improve immune function',
     options: ['Fish oil', 'Oclacitinib (Apoquel)', 'Amoxicillin/clavulanate', 'Ketoconazole', 'Cyclophosphamide'],
     answer: 1,
-    explain: 'Atopic dermatitis: oclacitinib (Apoquel, JAK inhibitor) ลด IL-31 + pruritus + skin lesion, alternative: lokivetmab (Cytopoint mAb), steroid traditional, long-term: allergen specific immunotherapy (ASIT)' },
+    explain: 'Oclacitinib (Apoquel) ยับยั้ง JAK1 จึงลดสัญญาณของ IL-31 และไซโตไคน์ก่ออาการคัน ใช้ควบคุมอาการคันใน allergic/atopic dermatitis ควรรักษา secondary pyoderma ร่วม และเฝ้าระวังการติดเชื้อ' },
 
   { id: 7121, subject: 'vca', topic: 'dogcat', year: 5, source: SRC,
     tags: ['derm', 'pemphigus'], type: 'mcq',

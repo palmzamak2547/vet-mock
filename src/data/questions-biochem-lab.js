@@ -469,10 +469,10 @@ export const QB_BIOCHEM_LAB = [
       "glycerol ใน loading buffer ช่วยให้ตัวอย่างจมลงไปใน well",
       "เจลด้านล่าง (separating gel) ใช้แยกโปรตีนตามขนาด molecular weight",
       "เมื่อต้องการแยกโปรตีนที่มีขนาดใหญ่ ใช้ % เจลที่สูง (เจลแน่น)",
-      "เมื่อต้องการแยกโปรตีนที่มีขนาดเล็ก ใช้ % เจลที่ต่ำ (เจลโปร่ง)"
+      "เมื่อต้องการแยกโปรตีนที่มีขนาดเล็ก ใช้ % เจลที่สูง (เจลแน่น)"
     ],
     "answer": 2,
-    "explain": "ความเข้มข้นเจล (%) แปรผกผันกับขนาดโปรตีนที่ต้องการแยก — โปรตีน \"เล็ก\" ใช้ %เจลสูง (รูเล็ก แยกละเอียด), โปรตีน \"ใหญ่\" ใช้ %เจลต่ำ (รูใหญ่) ข้อที่สลับกันจึงผิด",
+    "explain": "%acrylamide แปรผกผันกับขนาดโปรตีนที่จะแยก โปรตีนใหญ่ใช้ %เจลต่ำ (รูใหญ่) โปรตีนเล็กใช้ %เจลสูง (รูเล็ก แยกละเอียด) ข้อที่บอกว่าโปรตีนใหญ่ใช้เจลแน่นจึงผิด",
     "source": "Biochem Lab Final (Blackboard) 12 พ.ค. 2022",
     "examOrigin": "Biochemistry I 3102113 · Final Examination (Lab) 2022",
     "verified": "Blackboard final Q19 (เฉลยในไฟล์)"
@@ -491,12 +491,12 @@ export const QB_BIOCHEM_LAB = [
     "q": "ข้อใด ไม่ถูกต้อง เกี่ยวกับ SDS-PAGE / electrophoresis",
     "options": [
       "อ่านน้ำหนักโมเลกุล (molecular weight) ของโปรตีนจากกราฟ log MW เทียบ relative migration",
-      "ใช้ voltage จาก power supply เป็นไฟฟ้ากระแสตรง",
+      "ใช้ไฟฟ้ากระแสสลับ (AC) จาก power supply เพื่อขับการเคลื่อนที่ของโปรตีน",
       "SDS-PAGE จับ glycoprotein บางตัวไม่แน่น โปรตีนกลุ่มนี้จึงอาจอ่าน MW คลาดเคลื่อน",
       "electrophoresis คือการเคลื่อนที่ของอนุภาคมีประจุในสารละลายโดยแรงดันไฟฟ้า"
     ],
     "answer": 1,
-    "explain": "ข้อที่ผิดคือข้อ \"ใช้ voltage เป็นตัวแสดง\" — ในระบบนี้ voltage/power supply เป็นแหล่งจ่ายไฟเพื่อขับการเคลื่อนที่ ไม่ใช่ \"ตัวแสดงผล\" การแยก ส่วนการอ่าน MW จากกราฟ, ข้อจำกัดกับ glycoprotein และนิยาม electrophoresis ถูกต้อง",
+    "explain": "Electrophoresis ใช้ไฟฟ้ากระแสตรง (DC) จาก power supply เพื่อให้มีขั้วบวกและขั้วลบคงที่ อนุภาคที่มีประจุจึงเคลื่อนไปทางเดียว ถ้าใช้กระแสสลับขั้วจะกลับไปมาและไม่เกิดการแยก ข้ออื่น (อ่าน MW จากกราฟ log MW, glycoprotein อ่าน MW คลาดเคลื่อน, นิยาม electrophoresis) ถูกต้อง",
     "source": "Biochem Lab Final (Blackboard) 12 พ.ค. 2022",
     "examOrigin": "Biochemistry I 3102113 · Final Examination (Lab) 2022",
     "verified": "Blackboard final Q20 (เฉลยในไฟล์ · option ปรับถ้อยคำให้กระชับ)"
@@ -661,7 +661,7 @@ export const QB_BIOCHEM_LAB = [
       "มีการปนเปื้อนของฟีนอล"
     ],
     "answer": 2,
-    "explain": "A260/A230 ปกติของ DNA บริสุทธิ์ ~2.0 ถ้าต่ำกว่า (เช่น 1.85 < 2.0) บ่งชี้การปนเปื้อนของสารดูดกลืนที่ 230 nm เช่น คาร์โบไฮเดรต/เกลือ — ส่วนการปนโปรตีน/ฟีนอลดูจาก A260/A280",
+    "explain": "A260/A230 ของ nucleic acid บริสุทธิ์ประมาณ 2.0–2.2 ค่าที่ต่ำกว่า (1.85) บ่งชี้สารที่ดูดกลืนแสงใกล้ 230 nm เช่น คาร์โบไฮเดรต, EDTA, ฟีนอล, guanidine ในการทดลองนี้ซึ่งไม่ได้ใช้ฟีนอล สาเหตุที่เป็นไปได้มากที่สุดคือคาร์โบไฮเดรตจากเนื้อเยื่อพืช",
     "source": "Biochem Lab Final (Blackboard) 12 พ.ค. 2022",
     "examOrigin": "Biochemistry I 3102113 · Final Examination (Lab) 2022",
     "verified": "Blackboard final Q27 (เฉลยในไฟล์)"

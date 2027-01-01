@@ -641,7 +641,7 @@ export const QB_ENGPROF1 = [
       "Because NSAIDs only act in the peripheral nervous system and never reach the stomach"
     ],
     "answer": 1,
-    "explain": "✓ Unit 3 p.19 Part A Q8 (student note): 'because NSAIDs inhibit PG synthesis, prostaglandin regulates stomach acid secretion while...' The lecture's claim is that pre-emptive use inhibits PG → less acid stimulation in the short term.\n✗ NSAIDs do NOT strengthen the mucus barrier — they actually weaken it long-term. Not all include a PPI. NSAIDs do reach the stomach.\n💡 Reality check: long-term NSAID use DOES cause GI ulceration in vet patients (PG-mediated mucus + bicarbonate loss). The lecturer's statement applies to acute pre-emptive use only — clinical practice still pairs chronic NSAIDs with GI protectants.",
+    "explain": "✓ Per the Unit 3 lecture notes the answer is B. Academic caution: prostaglandins (PGE2/PGI2) inhibit acid secretion and stimulate mucus and bicarbonate, so NSAIDs raise the risk of GI ulceration rather than preventing it. The lecture's statement holds only within this listening-exam item.",
     "verified": "Unit 3 p.19 Part A Q7-Q8 (Talk/Lecture II)"
   },
   {

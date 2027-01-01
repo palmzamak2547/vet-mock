@@ -267,7 +267,7 @@ export const QUESTIONS_Y5_AVIAN_2026_D = [
       "เป็นไวรัส RNA สายคู่ มีเปลือกหุ้ม อยู่ใน family Reoviridae และ genus Orthoreovirus"
     ],
     "answer": 0,
-    "explain": "IBDV เป็นไวรัส RNA สายคู่ ไม่มีเปลือกหุ้ม จัดอยู่ใน family Birnaviridae และ genus Avibirnavirus คุณสมบัตินี้ช่วยแยกจากไวรัสกดภูมิและไวรัสก่อเนื้องอกชนิดอื่นในไก่\n\n❌ ทำไมข้ออื่นผิด\n— DNA สายคู่มีเปลือกหุ้มใน Mardivirus เป็นลักษณะของ MDV\n— DNA สายเดี่ยวไม่มีเปลือกหุ้มใน Gyrovirus อธิบาย CIAV\n— RNA สายเดี่ยวมีเปลือกหุ้มใน Retroviridae อธิบาย ALV หรือ REV มากกว่า IBDV\n— RNA สายคู่มีเปลือกหุ้มใน Orthoreovirus อธิบาย avian reovirus ไม่ใช่ IBDV",
+    "explain": "IBDV เป็น dsRNA virus สองท่อน (segment A และ B) ไม่มีเปลือกหุ้ม อยู่ใน family Birnaviridae genus Avibirnavirus ส่วนตัวลวงข้อ Reoviridae ผิดเพราะ avian orthoreovirus เป็น dsRNA 10 segment ที่ไม่มีเปลือกหุ้มเช่นกัน แต่เป็นคนละ family กับ IBDV การเขียนว่ามีเปลือกหุ้มจึงผิดทั้งสองจุด",
     "verified": "Avian Medicine 3107510 — Infectious bursal disease, p.6",
     "sourceType": "lecture-derived",
     "examScope": "midterm",
@@ -1318,7 +1318,7 @@ export const QUESTIONS_Y5_AVIAN_2026_D = [
     "type": "tf",
     "q": "ในเป็ดที่ป่วยด้วย Riemerella anatipestifer infection Mortality มักอยู่ที่ 5%–60%",
     "answer": false,
-    "explain": "ผิด ในเป็ดอัตราตายมักอยู่ที่ 2%–50% ส่วน 5%–60% เป็นตัวเลขของไก่งวง ซึ่งป่วยในช่วงอายุราว 5–15 สัปดาห์ และมีซากถูกคัดทิ้งที่โรงฆ่าอีกราว 3%–13% ต่างจากเป็ดที่ป่วยในช่วงอายุราว 1–7 สัปดาห์",
+    "explain": "ผิด อัตราตายของ Riemerella anatipestifer infection ในเป็ดมักอยู่ที่ราว 5%–75% ไม่ใช่ 5%–60% โรคพบมากในลูกเป็ดอายุราว 1–7 สัปดาห์ ส่วนในไก่งวงพบช่วงอายุราว 5–15 สัปดาห์",
     "source": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 9 และ 11",
     "verified": "Duck RA DVE DVH DTMUV GP AI Yr5 2026 หน้า 9 (Clinical signs and Lesions) และ หน้า 11 (Clinical signs and Lesions in turkeys) สไลด์ที่ติดดอกจันสองดวง; ผู้ตรวจอีกคนตอบโดยไม่เห็นเฉลยได้ตรงกัน",
     "sourceType": "lecture-derived",

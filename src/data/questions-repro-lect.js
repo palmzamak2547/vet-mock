@@ -43,9 +43,9 @@ export const QB_REPRO_LECT = [
     answer: 3, explain: 'PGF2 alpha ช่วย evacuation และ CL regression; slide ระบุว่า better with P4 blocker เช่น aglepristone', verified: 'Slide 2026 Lect 15' },
   { id: 1804, subject: 'repro-lect', topic: 'hormonal-applications', year: 4,
     source: 'Kimchii85 final + Repro Final summary - Hormone/ORS section', sourceType: 'student-compilation', tags: ['pseudopregnancy', 'prolactin'], type: 'mcq',
-    q: 'ยาใดเหมาะกับ pseudopregnancy/lactation suppression เพราะยับยั้ง prolactin',
+    q: 'ยาใดนิยมใช้เป็นอันดับแรก (drug of choice) สำหรับ pseudopregnancy/lactation suppression เพราะยับยั้ง prolactin',
     options: ['Cabergoline', 'Bromocriptine', 'Aglepristone', 'Deslorelin'],
-    answer: 0, explain: 'Cabergoline และ bromocriptine เป็น prolactin antagonists ใช้ใน pseudopregnancy', verified: 'Slide 2026 Lect 15' },
+    answer: 0, explain: 'Cabergoline เป็น dopamine agonist ยับยั้ง prolactin ใช้เป็นตัวเลือกแรกใน pseudopregnancy (5 µg/kg PO q24h 5-10 วัน); bromocriptine ใช้ได้เช่นกันแต่ใช้น้อยกว่าเพราะ half-life สั้นและอาเจียนบ่อยกว่า', verified: 'Slide 2026 Lect 15' },
 
   // ── Lect 16: Semen evaluation + AI ───────────────────────
   { id: 1805, subject: 'repro-lect', topic: 'semen-ai', year: 4,
@@ -377,9 +377,9 @@ export const QB_REPRO_LECT = [
       'ความผิดปกติส่วนหัว < 80% และความผิดปกติส่วนหาง (midpiece + tail) < 80%',
       'อัตราการมีชีวิต (viability) 80% และความเข้มข้นอสุจิ 2 × 10⁶ ตัว/มิลลิลิตร',
       'อัตราการเคลื่อนไหว (motility) 90% และระดับการเคลื่อนที่ไปข้างหน้า (progressive motility) +5',
-      'ระดับการเคลื่อนที่ไปข้างหน้า (motility) +5 และลักษณะรูปร่างอสุจิปกติ (normal morphology) 80%',
+      'ระดับการเคลื่อนที่ไปข้างหน้า (progressive motility) +2 และลักษณะรูปร่างอสุจิปกติ (normal morphology) 50%',
     ],
-    answer: 2, explain: 'ตอบ: Motility 90% + Progressive +5 ★\n\n💡 Quality criteria for AI in dog:\n\nMotility:\n— Total motility ≥ 70-80% (≥ 90% excellent)\n— Progressive motility ≥ +3 to +5 (5 = excellent forward speed)\n  - 0 = no motion\n  - 1 = stationary, twitching\n  - 2 = circular movement\n  - 3 = slow forward\n  - 4 = moderate forward\n  - 5 = rapid linear forward\n\nConcentration:\n— ≥ 100 × 10⁶/ml normal\n— Total ≥ 200 × 10⁶ for fresh AI\n— Total ≥ 300-500 × 10⁶ for chilled/frozen AI\n\nMorphology:\n— ≥ 80% normal (dog)\n— ≥ 60% normal (cat — naturally lower)\n\nViability (live/dead staining):\n— ≥ 70-80% live\n\n❌ ทำไมข้ออื่นผิด:\n— A ความผิดปกติ < 80% = means up to 80% abnormal! ต้องเป็น ≥ 80% normal (or ≤ 20% abnormal)\n— B Concentration 2 × 10⁶/ml ต่ำเกินไป (oligospermia) — needs ≥ 100 × 10⁶/ml\n— D "Progressive +5" ใช้คำเดียวกับ motility ลำดับเดียว — confusing wording\n\n💡 ตัว C คุณภาพดีที่สุด: motility 90% + progressive +5 = excellent for AI', verified: 'Kimchii85 Blackboard Q9', sourcePages: [{ doc: 'kimchii85-final', edition: '34p', page: 6 }] },
+    answer: 2, explain: 'น้ำเชื้อสุนัขที่เหมาะกับ AI ควรมี total motility ≥70-80%, progressive ≥+3 ถึง +5 และ normal morphology ≥80%; ตัวเลือกที่ motility 90% + progressive +5 เป็นคุณภาพดีที่สุด', verified: 'Kimchii85 Blackboard Q9', sourcePages: [{ doc: 'kimchii85-final', edition: '34p', page: 6 }] },
 
   { id: 1859, subject: 'repro-lect', topic: 'semen-ai', year: 4,
     source: 'Kimchii85 final p.6 — Blackboard screenshot Semen Eval Q10', sourceType: 'past-paper', tags: ['past-paper', 'hemocytometer', 'calculation'], type: 'mcq',
@@ -448,7 +448,7 @@ export const QB_REPRO_LECT = [
       '22 และ 24 กุมภาพันธ์ 2563',
       '20 และ 22 กุมภาพันธ์ 2563',
     ],
-    answer: 2, explain: 'Frozen AI ในเคสนี้: 22 และ 24 กุมภาพันธ์ (LH+5 to LH+6) ★\n\n💡 Calculation logic:\n\nStep 1: Identify LH surge (P4 1.5-2.5 ng/mL):\n— Feb 18: P4 = 0.5 (still anestrus/early proestrus)\n— Feb 20: P4 = 5 (already past LH surge — surge missed between samples)\n— LH surge ≈ Feb 19 (interpolating between samples)\n\nStep 2: Calculate ovulation:\n— Ovulation = LH+2 = Feb 21\n\nStep 3: Frozen AI timing:\n— Frozen-thawed semen = LH+5 to LH+6 (or 3-4 days post-ovulation)\n— LH+5 = Feb 24\n— LH+6 = Feb 25\n\n⚠️ คำตอบของข้อนี้ขึ้นกับวันที่นับเป็น LH surge ช่วงผสมเทียมตามชนิดน้ำเชื้อคือ:\n\n| AI Type | Days post-LH surge | Days post-ovulation |\n|---|---|---|\n| Natural / Fresh AI | 3-6 | 1-4 |\n| Chilled semen | 4-6 | 2-4 |\n| Frozen-thawed | 5-6 | 3-4 |\n\n→ If LH surge = Feb 19, frozen AI = Feb 24-25 (LH+5 to +6)\n→ If LH surge = Feb 18 (assume P4 already rising at sampling), frozen = Feb 23-24\n\nInterpretation A (22 และ 24): assumes LH surge Feb 17 (counting from Feb 17 as LH+0, Feb 22 as LH+5, Feb 24 as LH+7)\nInterpretation B (24 และ 25): aligns with LH surge Feb 19\n\n💡 Practical teaching point: Frozen AI timing is 5-6 days after LH surge — be sure to know this golden rule! ★\n\n💡 If P4 reaches 5 ng/mL on Feb 20, this is ovulation phase (4-10 ng/mL = ovulation). LH surge usually happens 1-2 days before P4 = 5, so likely Feb 18-19.', verified: 'Kimchii85 Blackboard Breeding Mgmt Q7 (highlighted C; Palm annotation suggests potential ambiguity — primary teaching: frozen AI = LH+5 to +6)', sourcePages: [{ doc: 'kimchii85-final', edition: '34p', page: 5 }] },
+    answer: 2, explain: 'P4 0.5 → 5 ng/mL (18 → 20 ก.พ.) แสดงว่า ovulation เกิดราว 20 ก.พ. (P4 4-10 ng/mL); oocyte สุนัขต้องใช้ 2-3 วันเจริญเป็น MII และน้ำเชื้อแช่แข็งมีชีวิตสั้น จึงผสมช่วง 2-4 วันหลัง ovulation คือ 22 และ 24 ก.พ.', verified: 'Kimchii85 Blackboard Breeding Mgmt Q7 (highlighted C; Palm annotation suggests potential ambiguity — primary teaching: frozen AI = LH+5 to +6)', sourcePages: [{ doc: 'kimchii85-final', edition: '34p', page: 5 }] },
 
   { id: 1867, subject: 'repro-lect', topic: 'semen-ai', year: 4,
     source: 'Kimchii85 final p.5 — Blackboard screenshot Breeding Mgmt Q8', sourceType: 'past-paper', tags: ['past-paper', 'AI-equipment', 'catheter'], type: 'mcq',
@@ -523,7 +523,7 @@ export const QB_REPRO_LECT = [
 
   { id: 1875, noShuffle: true, subject: 'repro-lect', topic: 'surgical-neutering', year: 4,
     source: 'Kimchii85 final p.30 — Blackboard screenshot ORS Q2', sourceType: 'past-paper', tags: ['past-paper', 'ORS', 'cause', 'critical'], type: 'mcq',
-    q: 'สาเหตุที่ออกจากการทำงานสำเร็จเป็น Ovarian remnant syndrome (ORS) ในสุนัขคือ',
+    q: 'สาเหตุที่พบบ่อยที่สุดของ Ovarian remnant syndrome (ORS) ในสุนัขคือ',
     options: [
       'Dropping of some ovarian tissue into the abdomen during the surgery',
       'Hermaphrodite',
@@ -531,7 +531,7 @@ export const QB_REPRO_LECT = [
       'Surgical error of surgeons',
       'The presence of an accessory ovary or of ovarian tissue (ectopic)',
     ],
-    answer: 3, explain: 'Surgical error of surgeons = #1 cause of ORS ★\n\n💡 Why surgical error is the primary cause:\n— Most common (>80% of ORS cases)\n— Incomplete excision of ovary at the ovarian pedicle\n— Failure to identify ovarian bursa contents\n— Fragmenting ovarian tissue during dissection → small pieces revascularize\n— Time pressure / poor visualization in deep abdomen\n— Inexperience ★ — junior surgeons more prone\n\n💡 Predisposing factors (อุปกรณ์ที่ตัดถ้าไม่คมพอจะตัดได้ไม่ขาดสมบูรณ์):\n— Dull/blunt instruments → tissue not cleanly cut → fragments\n— Poor visibility (small abdominal incision in large dog)\n— Heavy fat / inflammation distorting anatomy\n— Time pressure\n— Lack of magnification\n\n💡 Other causes (less common):\n— A: Dropping tissue into abdomen during surgery — possible but often a sub-set of surgical error\n— B: Hermaphrodite — congenital, unrelated to ORS\n— C: Exogenous estrogen — causes signs but not "remnant syndrome"\n— E: Accessory/ectopic ovary — RARE congenital cause (~ 1% of ORS)\n\n💡 Prevention:\n— Adequate incision size\n— Good lighting + magnification\n— Sharp instruments (Mayo scissors, Metzenbaum)\n— Triple ligation of ovarian pedicle\n— Inspect and palpate both ovarian beds before closure\n— Send tissue for histopath if uncertain (confirm complete removal)\n— Avoid rushing\n\n💡 Surgeon experience correlates inversely with ORS rate — junior surgeons should:\n— Use OVH (not OVE) initially — easier visualization\n— Larger incision\n— Senior supervision', verified: 'Kimchii85 Blackboard ORS Q2', sourcePages: [{ doc: 'kimchii85-final', edition: '34p', page: 30 }] },
+    answer: 3, explain: 'ORS ส่วนใหญ่เกิดจาก surgical error คือตัดรังไข่ออกไม่หมดที่ ovarian pedicle; ชิ้นรังไข่ที่หลุดแล้ว revascularize และ accessory/ectopic ovary เป็นสาเหตุที่พบน้อยกว่า', verified: 'Kimchii85 Blackboard ORS Q2', sourcePages: [{ doc: 'kimchii85-final', edition: '34p', page: 30 }] },
 
   { id: 1876, subject: 'repro-lect', topic: 'surgical-neutering', year: 4,
     source: 'Kimchii85 final p.30 — Blackboard screenshot ORS Q3', sourceType: 'past-paper', tags: ['past-paper', 'ORS-pseudopregnancy', 'case'], type: 'mcq',
@@ -561,7 +561,7 @@ export const QB_REPRO_LECT = [
       'Pyometra ของมดลูกที่เหลืออยู่',
       'Cystic endometrial hyperplasia',
     ],
-    answer: 1, explain: 'คำตอบคือ cervical stump inflammation/infection (การอักเสบ/ติดเชื้อที่ตอ cervix) ★\n\n💡 Why cervical stump in this case:\n— OVH = ovariohysterectomy = removed ovaries + uterus, but cervix remains\n— Cervical stump can become inflamed/infected post-OVH\n— Brown-red vaginal discharge = classic for cervical stump pathology\n— 12-year-old dog, 2 years post-spay = chronic timeline\n\n💡 Cervical stump conditions (post-OVH complications):\n\n1. Cervical stump inflammation/infection ★:\n— Chronic low-grade infection at suture line\n— Foreign body reaction (suture material)\n— Brown to red discharge\n— Usually mild systemic illness\n— Tx: antibiotics + possible re-excision of stump\n\n2. Stump pyometra:\n— More severe — purulent infection of cervical stump\n— Requires uterine tissue or accessory uterus presence (rare)\n— Or ovarian remnant providing P4 → CEH-like changes in stump\n— Tx: surgical excision + antibiotics\n\n3. Stump granuloma:\n— Suture-related granuloma\n— Mass at cervical stump\n— Tx: surgical excision\n\n4. Stump pyometra from ORS:\n— ORS provides P4 → cystic endometrial hyperplasia in residual cervical stump tissue (rare if proper OVH)\n\n💡 Why other options wrong:\n— A: Puppy vaginitis — only in immature dogs (this dog is 12 yr old, not puppy)\n— C: Brucellosis — sexually transmitted, vaginitis with discharge but unlikely in 2-yr-post-spay dog without breeding history\n— D: Pyometra — IMPOSSIBLE, uterus removed in OVH!\n— E: CEH — can\'t occur, uterus removed\n\n💡 Prevention of stump complications:\n— Triple ligation of cervix (or below cervix at uterine body)\n— Avoid leaving long stump\n— Use absorbable suture (PDS, Vicryl)\n— Confirm complete uterine removal (no remaining tissue)\n— Ensure ovaries fully removed too (prevent ORS-driven hyperplasia)', verified: 'Kimchii85 Blackboard ORS Q7', sourcePages: [{ doc: 'kimchii85-final', edition: '34p', page: 30 }] },
+    answer: 1, explain: 'หลัง OVH ตอ cervix ยังเหลืออยู่ อาจเกิด cervical stump inflammation ทำให้มี brown-red vaginal discharge และ vaginitis; stump pyometra เกิดได้แต่มักต้องมีแหล่ง progesterone (เช่น ORS) และมีอาการป่วยชัดกว่า', verified: 'Kimchii85 Blackboard ORS Q7', sourcePages: [{ doc: 'kimchii85-final', edition: '34p', page: 30 }] },
 
   { id: 1879, subject: 'repro-lect', topic: 'surgical-neutering', year: 4,
     source: 'Kimchii85 final p.30 — Blackboard screenshot ORS Q8', sourceType: 'past-paper', tags: ['past-paper', 'ORS', 'AMH', 'diagnosis'], type: 'mcq',

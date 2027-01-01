@@ -25,7 +25,8 @@ test('each reviewed archive question resolves and any changed matching key loses
     for (const q of (await readBank(file)).questions) bank.set(q.id, q);
   }
   const resolved = [...bank.values()].filter((q) => evidenceFor(q));
-  assert.ok(resolved.length >= 483, `only ${resolved.length} active Epidemiology questions still have reviewed evidence`);
+  // 482 since the Dec 2026 answer-key fixes: a corrected key drops the citation reviewed for the old one.
+  assert.ok(resolved.length >= 482, `only ${resolved.length} active Epidemiology questions still have reviewed evidence`);
   for (const id of Object.keys(EXCERPTS.questions)) {
     const q = bank.get(Number(id));
     assert.ok(q && evidenceFor(q), id);

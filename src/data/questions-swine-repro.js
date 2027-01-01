@@ -423,7 +423,7 @@ export const QB_SWINE_REPRO = [
       "หลังคลอดตัวสุดท้ายเสร็จแล้ว"
     ],
     "answer": 1,
-    "explain": "Sign of farrowing ในแม่สุกร: -4 วัน vulva swelling (จาก estrogen), -1 วัน (24 ชั่วโมง) นมพุ่ง/milk let-down จาก oxytocin ผ่าน Ferguson reflex, -1 ชั่วโมง เห็น meconium (ขี้เทาของลูก) เริ่มเบ่ง ถุงน้ำคร่ำแตก ถ้าไม่ออก = dystocia.",
+    "explain": "Sign of farrowing ในแม่สุกร: ~4 วันก่อนคลอด vulva บวม, ~24 ชม.ก่อนคลอดบีบนมแล้วมีน้ำนมไหล (milk let-down) จากการเปลี่ยนแปลงฮอร์โมนช่วงใกล้คลอด (progesterone ลด, prolactin เพิ่ม), ~1 ชม.ก่อนคลอดเห็น meconium; Ferguson reflex เป็นกลไกระหว่างคลอดที่ทำให้มดลูกบีบตัว",
     "verified": "Swine Repro Final 86 + Modified TJ 86 (cross-confirmed)"
   },
   {

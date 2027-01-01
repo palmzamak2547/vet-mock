@@ -4123,7 +4123,7 @@ export const QUESTIONS_Y5_MILK_MEAT_FINAL_RECALL = [
     "topic": "meat-microbiology",
     "year": 5,
     "type": "mcq",
-    "q": "ข้อใดต่อไปนี้เป็นเชื้อยีสต์และเชื้อราที่พบได้บ่อยบนเนื้อสัตว์",
+    "q": "คู่ใดต่อไปนี้ประกอบด้วยยีสต์ 1 ชนิดและรา 1 ชนิด ที่พบได้บ่อยบนเนื้อสัตว์",
     "options": [
       "Candida spp. และ Torulopsis spp.",
       "Rhodotorula spp. และ Sporotrichum spp.",
@@ -4131,7 +4131,7 @@ export const QUESTIONS_Y5_MILK_MEAT_FINAL_RECALL = [
       "Chrysosporium spp. และ Rhizopus spp."
     ],
     "answer": 1,
-    "explain": "โจทย์ถามคู่ของยีสต์กับรา ยีสต์ที่ทำให้เนื้อเสีย ได้แก่ Candida, Torulopsis และ Rhodotorula ส่วนราได้แก่ Thamnidium, Mucor และ Rhizopus (หย่อมสีขาว หรือ white patches) Penicillium (หย่อมสีเขียว) Cladosporium (black spot) และ Sporotrichum กับ Chrysosporium (white spot) Rhodotorula คู่กับ Sporotrichum จึงเป็นคู่เดียวที่มีทั้งยีสต์และรา Candida กับ Torulopsis เป็นยีสต์ทั้งคู่ ส่วน Thamnidium กับ Mucor และ Chrysosporium กับ Rhizopus เป็นราทั้งคู่ การเลือกคู่ Candida กับ Torulopsis คือการอ่านข้ามคำว่าเชื้อรา",
+    "explain": "ยีสต์ที่พบบนเนื้อสัตว์ ได้แก่ Candida, Torulopsis และ Rhodotorula ส่วนราได้แก่ Thamnidium, Mucor, Rhizopus, Penicillium, Cladosporium, Sporotrichum และ Chrysosporium คู่ Rhodotorula กับ Sporotrichum จึงเป็นคู่เดียวที่มียีสต์หนึ่งชนิดกับราหนึ่งชนิด ส่วนคู่อื่นเป็นยีสต์ทั้งคู่หรือราทั้งคู่",
     "source": "Microbiology of meat หน้า 34, 35 และ 44",
     "verified": "ภาพหน้าจอแบบทดสอบออนไลน์ Microbiology of meat ที่ตรวจคะแนนแล้ว ในหน้ารวมภาพปลายภาค Meat hygiene ของชุดไฟล์ Vet 84 หน้า 3 ข้อ 5",
     "sourceType": "student-compilation",
@@ -6200,8 +6200,8 @@ export const QUESTIONS_Y5_MILK_MEAT_FINAL_RECALL = [
     "type": "tf",
     "examScope": "final",
     "q": "ความสัมพันธ์ระหว่าง aerobic bacteria ในเนื้อสดกับ Clostridium perfringens เป็นแบบภาวะเกื้อกูล (Commensalism)",
-    "answer": false,
-    "explain": "ปฏิสัมพันธ์ระหว่างจุลินทรีย์ในเนื้อสัตว์จัดเป็น general microbial interference คือการเจริญของเชื้อหนึ่งยับยั้งการเจริญของเชื้ออื่น ไม่ใช่ภาวะเกื้อกูลที่ฝ่ายหนึ่งได้ประโยชน์โดยอีกฝ่ายไม่เสียอะไร",
+    "answer": true,
+    "explain": "Aerobic bacteria บนผิวเนื้อสดใช้ออกซิเจนและทำให้ oxidation-reduction potential (Eh) ของเนื้อลดลง จึงเกิดสภาพไร้ออกซิเจนที่ Clostridium perfringens ซึ่งเป็น anaerobe เจริญได้ โดย aerobic bacteria เองไม่ได้ประโยชน์หรือเสียประโยชน์ ความสัมพันธ์นี้จึงเป็นภาวะเกื้อกูล (commensalism) ข้อความจึงถูก",
     "source": "Storage of meat and meat products หน้า 7",
     "verified": "บันทึกข้อสอบกลางภาค Meat แบบออนไลน์ (ไม่ระบุรุ่น) ในชุดไฟล์ Vet 84 หน้า 17 ข้อถูกผิด 2; ชุดสรุปปลายภาค Meat ของ Vet 85 หน้า 10 ส่วน storage; บันทึกหลังสอบปลายภาค Meat Hygiene ปี 2018 ในสรุปเขียนมือของชุดไฟล์ Vet 84 หน้า 1 ส่วน storage, quality และ molecular (ความสัมพันธ์ Clostridium กับ aerobic bacteria)",
     "sourceType": "past-paper",
@@ -8093,7 +8093,7 @@ export const QUESTIONS_Y5_MILK_MEAT_FINAL_RECALL = [
       "สารพิษที่เกิดขึ้นจากปรากฏการณ์ red tide สามารถถูกกำจัดได้โดยการผ่านความร้อนสูงเป็นเวลานานอย่างน้อย 5 นาที"
     ],
     "answer": 2,
-    "explain": "สารพิษจากการบลูมของสาหร่ายสะสมในหอยและปลาโดยไม่ทำอันตรายต่อสัตว์ที่สะสม ไม่มีรส ไม่มีสี และทนความร้อน หอยและปลาจึงยังเป็นพิษได้หลังน้ำแดงผ่านไปแล้ว ข้อที่ว่าความเป็นพิษเกิดได้หลังน้ำแดงผ่านไปนานจึงถูกที่สุด ข้อที่ว่าไม่กระทบสัตว์น้ำผิดเพราะน้ำแดงทำให้ปลาตายจำนวนมาก ข้อที่ยก saxitoxin ผิดเพราะสารพิษที่ผูกกับน้ำแดง (Florida red tide) คือ brevetoxin จาก Karenia brevis ข้อที่ว่ากำจัดได้ด้วยความร้อนผิดเพราะสารพิษทนความร้อน ส่วนข้อที่ว่าพบได้ทั่วโลก การเกิดน้ำแดงที่ทำให้ NSP พบหลักในอ่าวเม็กซิโก ชายฝั่งแอตแลนติกตอนใต้ของสหรัฐฯ และนิวซีแลนด์ จึงไม่ใช่ข้อที่ถูกที่สุด",
+    "explain": "สารพิษจาก algal bloom สะสมในหอยและปลา ทนความร้อน และคงอยู่ได้นานหลัง red tide ผ่านไป ส่วนที่ว่าพบได้เฉพาะในน้ำทะเลและน้ำกร่อยนั้นผิด เพราะ red tide พบได้ทั่วโลก มีรายงาน freshwater red tide จาก dinoflagellate เช่น Peridinium ในอ่างเก็บน้ำ และ Saxitoxin ไม่ใช่คำตอบที่ถูกที่สุดเพราะ red tide เกี่ยวข้องกับสารพิษหลายชนิด (saxitoxin, brevetoxin, domoic acid, okadaic acid) ขึ้นกับชนิดของแพลงก์ตอน",
     "source": "MI_SP_E1.2 หน้า 47, 56-57, 63",
     "verified": "บันทึกข้อสอบกลางภาค Meat แบบออนไลน์ (ไม่ระบุรุ่น) ในชุดไฟล์ Vet 84 หน้า 41 ข้อปรนัยส่วน intro และ seafood (ใน Blackboard export ข้อ 18); ชุดสรุปปลายภาค Meat ของ Vet 85 หน้า 7 ข้อ 19",
     "sourceType": "past-paper",

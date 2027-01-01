@@ -595,7 +595,7 @@ export const QB_SWINE_HERD = [
       "Rotavirus — ยาแก้อาเจียน + ORS ร่วมกับให้ความอบอุ่นแก่ลูกสุกรที่ป่วย"
     ],
     "answer": 1,
-    "explain": "✓ Swine Dysentery (B. hyodysenteriae): bloody diarrhea (mucohemorrhagic) ในหมูอายุ 6-16 wk (grower/finisher), mortality moderate\n  - Drug of choice: Tiamulin หรือ oxytetracycline 10 mg/kg, sensitivity test แนะนำ\n  - Sample: feces + large intestine tissue\n✗ PEDV/Rotavirus = ลูกสุกรอายุน้อย (neonate), อาการ watery ไม่ใช่ bloody\n✗ Coccidia = piglet 1-3 wk, treatment toltrazuril/sulfa\n💡 Diff dx bloody diarrhea: Brachyspira + Salmonella + Lawsonia (PIA) + Trichuris",
+    "explain": "✓ Swine dysentery (Brachyspira hyodysenteriae) ทำให้ถ่ายเป็นมูกปนเลือด (mucohaemorrhagic diarrhoea) ในสุกรรุ่น–ขุน (grower/finisher) ยาหลักคือกลุ่ม pleuromutilin (tiamulin, valnemulin) รองลงมาคือ lincomycin, tylosin/tylvalosin ให้เร็วและมักให้ทางน้ำ ควรทำ MIC/sensitivity test เพราะเชื้อดื้อยามากขึ้น; oxytetracycline ไม่ใช่ drug of choice\n✗ PEDV/Rotavirus = ลูกสุกรเล็ก ถ่ายเป็นน้ำ ไม่มีเลือด\n✗ Coccidia (Isospora suis) = ลูกสุกรอายุ 1–3 สัปดาห์\n💡 Diff dx bloody diarrhea ในสุกรรุ่น: Brachyspira, Salmonella, Lawsonia (PHE), Trichuris",
     "verified": "Swine Hlth final TJ.pdf Q4 อ.สุพจน์ section diarrhea 10-wk + Brachyspira hyodysenteriae"
   },
   {

@@ -2081,10 +2081,10 @@ export const QUESTIONS_Y5_SWINE_FINAL_MARKED = [
       "แกรมลบ ต้องการ NAD มีหลาย serotype และ serology ใช้รับรองฝูงปลอดเชื้อได้แม่นยำ",
       "แกรมบวก ไม่ต้องการ NAD เป็น serotype เดียว และ antibody ไม่ cross-react กับ APP",
       "แกรมลบ ไม่ต้องการ NAD และสายพันธุ์จากสุกรกับจากม้าเป็นสายพันธุ์เดียวกัน",
-      "แกรมลบ ไม่ต้องการ NAD ทุก isolate เป็น serotype เดียว และ serology แยกฝูงปลอดเชื้อไม่ได้"
+      "แกรมลบ ไม่ต้องการ NAD มีหลาย O/K serotype และ serology ยังแยกฝูงปลอดเชื้อไม่ได้แน่นอน"
     ],
     "answer": 3,
-    "explain": "A. suis เป็น coccobacillus แกรมลบ ไม่ต้องการ NAD ไม่เคลื่อนที่ และเจริญได้ทั้งแบบ aerobic และ facultatively anaerobic ทุก isolate เป็น serotype เดียว และสายพันธุ์จากสุกรต่างจากที่แยกได้จากม้าชัดเจน antibody ต่อ A. suis กับ APP อาจ cross-react ในการตรวจ serology บางวิธี จึงยังไม่มี serologic test ที่บอกได้แน่ว่าสุกรติดเชื้อหรือฝูงปลอด A. suis",
+    "explain": "A. suis เป็น coccobacillus แกรมลบ ไม่ต้องการ NAD (NAD-independent) และแบ่งได้หลาย O/K serotype เช่น O1/K1, O1/K2, O2/K2 และ O2/K3 โดย O2 strains ก่อโรครุนแรงกว่า สายพันธุ์จากสุกรต่างจากสายพันธุ์จากม้า และ antibody อาจ cross-react กับ APP จึงยังไม่มี serologic test ที่รับรองฝูงปลอด A. suis ได้แน่นอน",
     "source": "Swine Medicine lecture note, deck 1 (Pornchalit, 2024) หน้า 58",
     "verified": "Swine Medicine lecture note, deck 1 (Pornchalit, 2024) หน้า 58 มาร์คโดย Vet 84",
     "sourceType": "exam-aligned",

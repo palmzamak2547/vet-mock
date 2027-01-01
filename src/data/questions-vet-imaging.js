@@ -184,7 +184,7 @@ export const QB_VET_IMAGING = [
       "ทุกอวัยวะ echogenicity เท่ากัน"
     ],
     "answer": 1,
-    "explain": "✓ Spleen > liver > renal cortex > renal medulla (สีอ่อน → เข้ม)\n✓ Renal pelvis / sinus = hyperechoic ที่สุด (fat + collecting system)\n💡 Reference ตรวจ comparative echogenicity:\n— Spleen brighter than liver (โดยปกติ — ถ้าไต hypoechoic กว่าตับ = abnormal)\n— Liver > renal cortex (เทียบ rt. kidney กับ liver — kidney ควรเข้มกว่า)\n— Renal cortex > medulla (medulla ดำกว่า cortex ปกติ)",
+    "explain": "Echogenicity ปกติในสุนัข: renal sinus fat > spleen > liver ≥ renal cortex > renal medulla; renal cortex ปกติ iso- ถึง hypoechoic เทียบกับตับ ถ้า cortex hyperechoic กว่าตับ (หรือเท่า spleen) ให้สงสัยโรคที่ไต",
     "verified": "Imaging final TJ.pdf, Pin สรุป vet 83"
   },
   {
@@ -396,11 +396,11 @@ export const QB_VET_IMAGING = [
       "Barium sulfate (high osmolarity)",
       "Gadolinium-based chelate",
       "Non-ionic monomer iodine (low osmolarity)",
-      "Ionic dimer iodine (high osmolarity)",
+      "Ionic monomer iodine (high osmolarity)",
       "Microbubble contrast"
     ],
     "answer": 2,
-    "explain": "✓ Non-ionic monomer iodine (เช่น Iohexol, Iopamidol) — low osmolarity → ปลอดภัย, AE น้อย\n✗ Barium = ใช้ขณะ GI ใน radiograph เท่านั้น (ห้ามใช้ถ้า GI perforation หรือ aspiration risk)\n✗ Gadolinium = MRI contrast (ไม่ใช้ใน CT)\n✗ Ionic dimer / monomer = high osmolarity → AE สูงกว่า, นิยมน้อย\n💡 Dose 600-800 mg iodine/kg BW · scan delay 1-3 min หลังฉีด",
+    "explain": "✓ Non-ionic monomer iodine (เช่น iohexol, iopamidol) — low osmolarity, AE น้อย จึงใช้เป็นหลักใน CT ✗ Barium ใช้ใน GI study ทาง radiograph; Gadolinium เป็น MRI contrast ✗ Ionic monomer (เช่น diatrizoate) = high osmolarity, AE สูงกว่า; ionic dimer (ioxaglate) เป็น low osmolar แต่ใช้น้อยแล้ว",
     "verified": "Imaging final TJ.pdf, Pin สรุป vet 83"
   },
   {
@@ -520,7 +520,7 @@ export const QB_VET_IMAGING = [
       "เตียง MRI-compatible"
     ],
     "answer": 0,
-    "explain": "✓ ห้ามเข้าห้อง MRI: ferromagnetic metals (เหล็ก, นิกเกิล), pacemaker, microchip, ในบาง pumps, mechanical heart valves, บัตรเครดิต (magnetic stripe), อุปกรณ์ electronic ทั่วไป (โทรศัพท์ → ไฟดับ + signal interference)\n✓ Titanium = paramagnetic เกือบเป็นกลาง → ใส่ implant titanium ทำ MRI ได้ (ไม่ใช่ทุก grade — ต้อง check)\n✓ ทอง 99.99% (24K) → diamagnetic ไม่ดูด — แต่ทองชุบ / 18K (มี nickel แอบ) = ห้าม\n💡 สัตว์ใส่ plate / microchip → ทำ MRI ไม่ได้",
+    "explain": "✓ ห้ามนำเข้าห้อง MRI: ferromagnetic objects (เหล็ก, นิกเกิล), pacemaker, บัตรเครดิต, โทรศัพท์/อุปกรณ์อิเล็กทรอนิกส์ทั่วไป ✓ Microchip และ implant ส่วนใหญ่ (titanium, stainless steel 316L) ไม่ใช่ข้อห้ามเด็ดขาด แต่ทำให้เกิด susceptibility artifact บริเวณนั้น ควรตรวจชนิด implant ก่อนทุกครั้ง",
     "verified": "Imaging final TJ.pdf, Lec_ Vet Imaging Final.pdf, Pin สรุป vet 83"
   },
   {
@@ -616,7 +616,7 @@ export const QB_VET_IMAGING = [
       "Normal > 75°, Abnormal < 50°"
     ],
     "answer": 1,
-    "explain": "✓ Norberg angle method:\n— ลากเส้นเชื่อม center of femoral head ทั้ง 2 ข้าง\n— ลากเส้นจาก center ของ femoral head ผ่าน cranial acetabular rim\n— ดูมุมตัดกัน\n✓ Normal > 105° · Border line 90-105° · Abnormal < 90°\n💡 ทำใน VD pelvis with limbs extended (frog-leg ไม่ใช่) · OFA & PennHIP ใช้ standard นี้",
+    "explain": "✓ Norberg angle วัดจาก VD pelvis ท่า hip-extended: Normal ≥ 105°, Borderline 90-105°, Abnormal < 90° 💡 Norberg angle ใช้ในระบบ FCI (ยุโรป) ส่วน OFA ให้เกรดแบบ subjective 7 ระดับ และ PennHIP ใช้ distraction index (DI) ไม่ใช่ Norberg angle",
     "verified": "Image lab สรุป TJ.pdf, -สรุปแลปอิมเมจจึ้ง85.pdf"
   },
   {

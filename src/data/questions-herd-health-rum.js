@@ -324,7 +324,7 @@ export const QB_HERD_HEALTH_RUM = [
       "California Mastitis Test (CMT) จากน้ำนมรวม"
     ],
     "answer": 1,
-    "explain": "TB (Mycobacterium bovis) — acid-fast positive\n- Screening test (gold std field): Single Intradermal Tuberculin (SID)\n  - 0.1 mL purified bovine PPD (protein purified derivative สกัดจาก M. bovis)\n  - เข็ม 26G+ tuberculin syringe ฉีดที่ผงคอ/โคนหาง (cervical/caudal fold)\n  - อ่านผล 72 ชั่วโมง: ≥ 4 mm + แข็ง/บวมน้ำ = suspect\n- Comparative ID Tuberculin (CID): ฉีด M. avium + M. bovis แผงคอ → bovis หนากว่า avium ≥ 4 mm = บวก (แยก paraTB false +)\n- Stormont test: short stormont SC 4 mL → วัด temp > 104°F 4,6,8 hr → +, แต่ anaphylactic shock risk\n- IFN-gamma (cellular dx confirm) — sensi+specific สูง, early detection, ใช้กับ anergic cattle\n\n- RBT = brucellosis\n- CFT = brucellosis confirm\n- CMT = subclinical mastitis",
+    "explain": "Screening TB ในโคใช้ Single Intradermal Tuberculin test (bovine PPD 0.1 mL intradermal ที่ caudal fold/คอ อ่านที่ 72 ชม.); Comparative test ใช้ avian + bovine PPD แยก cross-reaction; Stormont test = ฉีดซ้ำที่เดิมหลัง 7 วัน; short thermal test = PPD SC แล้ววัดไข้; IFN-gamma assay เป็น ancillary test",
     "verified": "modified HHM ruminant final TJ.pdf p.7 Tuberculosis section + จะเปนหมอวัวในสองวันให้ได้เลย1 p.7-8 TB dx",
     "sourcePages": [{ "doc": "hhm-rum-final-tj", "edition": "11p", "page": 7 }]
   },
@@ -422,13 +422,13 @@ export const QB_HERD_HEALTH_RUM = [
     "type": "mcq",
     "q": "Paratuberculosis (Johne's disease) ในวัว — ลักษณะ pathogen, incubation, และ diagnostic ที่ดีที่สุดคือข้อใด",
     "options": [
-      "Mycobacterium avium subsp. paratuberculosis (acid-fast), incubation 3-5 ปี, definitive Dx ด้วย Modified ELISA (bovine IFN-gamma) สำหรับตัวที่แสดง clinical signs แล้ว",
+      "Mycobacterium avium subsp. paratuberculosis (acid-fast), incubation 2-5 ปี, ยืนยันในตัวที่แสดงอาการด้วย fecal culture/fecal PCR หรือ serum ELISA",
       "Brucella abortus (Gram-negative coccobacillus), incubation 2 สัปดาห์ถึงหลายเดือน, definitive Dx ด้วย Modified RBT แล้ว confirm ด้วย CFT ในตัวที่แท้งแล้ว",
       "Bacillus anthracis (Gram-positive, spore-forming), incubation 1-3 วัน, definitive Dx ด้วย Gram stain ของ peripheral blood smear ในตัวที่ตายเฉียบพลันแล้ว",
       "Mycobacterium bovis (acid-fast), incubation หลายเดือนถึงหลายปี, definitive Dx ด้วย Single Intradermal Tuberculin test สำหรับตัวที่แสดง clinical signs แล้ว"
     ],
     "answer": 0,
-    "explain": "Paratuberculosis (Johne's disease):\n- Agent: Mycobacterium avium subsp. paratuberculosis (MAP) — acid-fast +, slow growing, ทนใน envi (esp. ดิน)\n- ติดจากการกินอาหาร/น้ำ/นม (เด็กติดจากแม่), transplacental/semen ก็ได้\n- Incubation นานมาก 3-5 ปี → vlinical sign ตอนวัวอายุ 3-5 yr\n- Clinical: chronic wasting syndrome — persistent diarrhea, rapid weight loss, no fever, bottle jaw จาก hypoalbuminemia, edema\n- Crohn's disease ในคน อาการคล้าย paraTB\n- Dx:\n  - Intradermal Johnin test → false positive บ่อย\n  - Complement Fixation test (CFT) — routine ในไทย\n  - ELISA — sensi สูงในตัวที่ clinical sign แล้ว — definitive\n  - Modified ELISA (bovine IFN-gamma) — best for cellular dx, early detection\n  - Fecal culture gold std but 16+ weeks\n- Resistant ต่อ disinfectant ส่วนใหญ่ → ต้องใช้ 15% formalin\n- ไม่นิยม vaccine + รักษาด้วย ABO ก็ไม่หาย — cull",
+    "explain": "Johne's disease เกิดจาก MAP (acid-fast) ติดตั้งแต่ลูกโค ระยะฟักตัวนานหลายปี; ในตัวที่แสดงอาการ shedding สูงและ antibody สูง จึงยืนยันด้วย fecal culture (gold standard แต่ช้า) / fecal PCR หรือ serum ELISA ส่วน IFN-gamma assay ใช้ตรวจ cell-mediated immunity ในระยะ subclinical ต้น",
     "verified": "modified HHM ruminant final TJ.pdf p.7 Paratuberculosis section + จะเปนหมอวัวในสองวันให้ได้เลย1 p.6 ParaTB",
     "sourcePages": [{ "doc": "hhm-rum-final-tj", "edition": "11p", "page": 7 }]
   },
@@ -556,7 +556,7 @@ export const QB_HERD_HEALTH_RUM = [
       "แกะ แพะ หรือ wildebeest เป็น reservoir; โค ควาย และกวางไวรับ; ไข้สูงขาแข็งเฉียบพลันแล้วหายเองภายใน 3 วัน"
     ],
     "answer": 1,
-    "explain": "MCF (Malignant Catarrhal Fever):\n- Agent: Alcelaphine herpesvirus 1 (AlHV-1) ใน wildebeest; ที่เจอในไทยคือ ovine herpesvirus 2 (OvHV-2)\n- Reservoir host: sheep, goat, wildebeest — ไม่แสดงอาการ + เก็บเชื้อ\n- Susceptible (dead-end): วัว ควาย กวาง หมู → ตายเฉียบพลัน\n- เจอในฟาร์มเลี้ยงสัตว์หลายชนิดรวมกัน (เลี้ยงวัวกับแพะ)\n- Transmission: aerosol + nasal discharge (จาก reservoir host)\n- Clinical: high fever + purulent ocular+nasal discharge (catarrhal) + corneal opacity (ขุ่นจากขอบนอกเข้ามาตรงกลาง — ตาบอด) + จมูก/ปาก erosion + ตายแบบ acute/peracute\n- Morbidity 50-100%, mortality 80-90% (100% ใน acute)\n- Dx: PCR + serology + histopath ตับ ไต ตา ปาก UB สมอง → vasculitis + lymphocytic infiltration\n- Tx: ไม่มี ไม่มี vaccine\n- Control: เลี้ยง susceptible host แยกจาก reservoir** (วัว แยกจากแพะ/แกะ)",
+    "explain": "MCF: reservoir = แกะ แพะ (OvHV-2) และ wildebeest (AlHV-1) ไม่แสดงอาการ; dead-end host = โค ควาย กวาง bison หมู; อาการเด่น ไข้สูง catarrhal discharge corneal opacity จากขอบเข้ากลาง erosion ในปาก/จมูก; มักเกิด sporadic (morbidity ต่ำ) แต่ case fatality สูงมากเกือบ 100%",
     "verified": "modified HHM ruminant final TJ.pdf p.4 Malignant Catarrhal Fever + จะเปนหมอวัวในสองวันให้ได้เลย1 p.5 MCF (Corneal opacity ขุ่นจากขอบนอกเข้ามาตรงกลาง*)",
     "sourcePages": [{ "doc": "hhm-rum-final-tj", "edition": "11p", "page": 4 }]
   },
@@ -582,7 +582,7 @@ export const QB_HERD_HEALTH_RUM = [
       "Parasitic pneumonia จาก Dictyocaulus viviparus ตัวเดียว ติดจากการกินตัวอ่อนระยะ L3 บนแปลงหญ้า"
     ],
     "answer": 1,
-    "explain": "BRDC = Multifactorial disease:\n- Host factors: ลูกวัวเด็ก, เครียด (หย่านม, นั่งรถยนต์ไกล, หนาว, ร้อน, คอกหนาแน่น), กิน colostrum น้อย, ภูมิตก\n  - Prevention → vaccinate แม่ก่อนเสมอ + ลูกกิน colostrum เยอะๆ + ค่อยๆ หย่า + ปรับตัวก่อนกิน + รวมกลุ่มที่หลังไม่ให้เครียด\n- Envi: คอกหนาแน่น direct contact อุณหภูมิ ขนส่ง ventilation แย่\n- Agent: virus ลงแรก แล้วแบคทีเรียตามมาเสมอ\n  - Virus: Bovine Herpesvirus-1 (เกิด IBR + IPV + latent infec), BRSV, Parainfluenza-3, BVDV (type 1 noncytopathic, type 2 cytopathic; แม่ติด tri-1 = embryo death; tri-2-4m = Persistent Infection — reservoir ของโรค)\n  - Bacteria: Mannheimia (Pasteurella) hemolytica, Pasteurella multocida (normal flora), Histophilus somni, Mycoplasma bovis (chronic pneumonia + polyarthritis + tenosynovitis + mastitis — รักษายาก, cull)\n- เน้น ฤดูปลายฝนต้นหนาว, เชื้อทนใน envi นานขึ้น\n- Clinical: pneumonia ทั่วไป ไข้ น้ำมูกขี้ตา ไอ dyspnea, increased bronchial sound, abdominal breathing\n- Tx: เก็บตัวอย่างก่อน → ABO broad spec ก่อน (อาจ ceftriofur/tulathromycin/florfenicol/tilmicosin = ไปดีในปอด) + NSAID + ลดเครียด vaccinate วัวใหม่",
+    "explain": "BRDC เป็น multifactorial: stress (หย่านม ขนส่ง คอกแน่น) + respiratory virus (BHV-1, BRSV, PI-3, BVDV — BVDV type 1/2 เป็น genotype แต่ละ type มีทั้ง cp และ ncp biotype) แล้วตามด้วย Mannheimia haemolytica, Pasteurella multocida, Histophilus somni, Mycoplasma bovis",
     "verified": "จะเปนหมอวัวในสองวันให้ได้เลย1 p.10-11 BRDC section (Multifactorial disease, virus → bacteria), Bov.Herpesvirus1 latent infec, BVDV PI"
   },
   {
@@ -607,7 +607,7 @@ export const QB_HERD_HEALTH_RUM = [
       "ทุกช่วงอายุครรภ์ ลูกที่เกิดปกติและได้ภูมิคุ้มกันต่อ BVDV เต็มที่จากแม่ผ่าน colostrum"
     ],
     "answer": 1,
-    "explain": "BVDV (Pestivirus, Flavivirus family):\n- Type 1 (noncytopathic) + Type 2 (cytopathic)\n- Outcome ขึ้นกับ stage ของการตั้งท้อง:\n  - Tri 1 (< 1 month): embryo death (resorption / abortion)\n  - Tri 1-2 (2-4 months): ลูก Persistent Infection (PI) — เป็น reservoir โรค → cull ทันทีที่เจอ (cornerstone ของการกำจัด BVDV)\n  - Tri 2-3 (5-9 months): ลูกอ่อนแอ พิการ congenital (microcephaly, cerebellar hypoplasia, microphthalmia)\n  - Mucosal disease: PI calf ติด cytopathic strain ทับ → fulminant fatal ภายในไม่กี่สัปดาห์\n- Dx: PCR (realtime PCR ทีเดียวเจอ BVDV + IBR + BRSV + PI3) — Ab test confirm ไม่ได้เพราะสับสนระหว่างติดเชื้อ vs vaccinated\n- Vaccine 2 ยี่ห้อ → กัน 4 ตัวหลัก (IBR + PI3 + BVDV + BRSV)",
+    "explain": "BVDV (Pestivirus, Flaviviridae) แบ่ง genotype เป็น type 1 และ type 2 ซึ่งแต่ละ type มีทั้ง noncytopathic (พบมาก) และ cytopathic biotype. ติดเชื้อช่วงแรกของการตั้งท้อง → embryonic death/abortion; ncp BVDV ผ่านรกช่วง ~40-120 วัน → PI calf (reservoir, cull); ช่วงเดือน 4-6 → congenital defects ตา/CNS (cerebellar hypoplasia); ท้ายตั้งท้องลูกมักมีภูมิ อาจคลอดอ่อนแอ; PI ที่ได้ cp strain ทับ → mucosal disease",
     "verified": "จะเปนหมอวัวในสองวันให้ได้เลย1 p.10 BVDV (แม่ติด1ตอนท้อง1m embryo death, แม่ติดตอนท้อง2-4m Persistent Infec**, Reservoir โรค ต้องกำจัด)"
   },
   {
@@ -683,7 +683,7 @@ export const QB_HERD_HEALTH_RUM = [
       "ลูกโคแรกเกิดที่ขาดธาตุเหล็ก; รักษาด้วยการถ่ายเลือดจากแม่โดยตรงทันที"
     ],
     "answer": 1,
-    "explain": "Milk fever (Parturient paresis):\n- Pathogenesis: hypocalcemia เฉียบพลัน — แม่โคแก่ ปรับตัวช้า ขาด Mg/PTH/Active vitD, peak milk demand Ca ของ colostrum สูงมาก → blood Ca ลดเร็ว\n- Timing: 24 ชั่วโมง - 3 วันหลังคลอด (มากที่สุด)\n- Clinical:\n  - Stage 1 — ขาอ่อน ตัวสั่น กัดฟัน\n  - Stage 2 — ล้มนั่ง sternal recumbency คอพับเข้าตัว HR ลด ตัวเย็น\n  - Stage 3 — lateral recumbency หมดสติ flaccid ตาย\n- Dx: serum Ca < 1.5 mmol/L (หนัก < 0.4) — ปกติ 2.2-2.6 mmol/L; แต่ตรวจไม่ทัน สงสัยก็ให้ไปเลย\n- Tx: 40% Calcium borogluconate 400 mL slow IV 5-10 min, ยกขวดสูง 30-40 cm (ฟังหัวใจ ระวัง arrhythmia)\n  - ให้แล้วลุกได้ ลุกขึ้นยืน → SC ต่ออีก 3 วัน + แก้อาหาร\n- Prevention:\n  - ลด Ca ในอาหารดรายให้ฝึก mobilize Ca/PTH\n  - Negative DCAD diet ก่อนคลอด (-100 ถึง -150 mEq/kg DM) — ทำเลือดเป็นกรด → กระตุ้น Ca mobilization\n  - หลังคลอดเปลี่ยน positive DCAD\n\n- Note: hypocalcemia + ephemeral fever เกิดคู่กันได้ → ให้ Ca กลูโคเนตคู่",
+    "explain": "Milk fever: hypocalcemia ในแม่โคอายุมากช่วง 0-3 วันหลังคลอด; stage 1 ยืนได้ ตัวสั่น กัดฟัน; stage 2 ล้ม sternal recumbency คอพับ ตัวเย็น tachycardia เสียงหัวใจเบา; stage 3 lateral recumbency หมดสติ; รักษาด้วย calcium borogluconate slow IV",
     "verified": "จะเปนหมอวัวในสองวันให้ได้เลย2 p.2-3 Milk fever section"
   },
   {
@@ -708,7 +708,7 @@ export const QB_HERD_HEALTH_RUM = [
       "Na และ Cl ต่ำจากหญ้าอ่อนที่มีน้ำมาก; รักษาด้วย NaCl 0.9% IV ปริมาณมาก"
     ],
     "answer": 0,
-    "explain": "Grass tetany (Hypomagnesemia):\n- เกิดในแม่โครีดนม กินแบบปล่อยแปลง หญ้าอ่อนหลังฝนตก\n- Mechanism:\n  - K สูงในอาหารข้น/หญ้าอ่อน → แย่งจับ Mg\n  - N สูงในอาหารข้น → rumen pH กรด → ลดการดูด Mg\n  - Mg ดูดน้อย → blood Mg ลด\n- Timing: 4-8 weeks หลังคลอด, เลี้ยงปล่อยแปลง, ตายทันที\n- Clinical:\n  - Early: ตอบสนองไว มึน กัดฟัน ตาโปน\n  - Late stage: ชัก opisthotonos rapid nystagmus HR สูง → ตาย\n- Dx:\n  - Plasma Mg ตัวสงสัย\n  - Vitreous humor Mg < 0.55 mmol/L (ของตัวตาย) — เพราะ Mg ปกติเปลี่ยนน้อยใน vitreous\n- Tx:\n  - ยากันชักก่อน (diazepam IV)\n  - Ca borogluconate 400 mL (เพราะ Ca ก็อาจต่ำคู่)\n  - 25% Magnesium sulphate slow IV 10-15 min warm + MgSO4 SC 400 mL\n- Prevention: เพิ่ม Mg ในอาหารแห้ง, ค่อยๆ เปลี่ยนอาหาร",
+    "explain": "Grass tetany: หญ้าอ่อนมี K และ N สูง; K สูงลดการดูดซึม Mg ผ่านผนัง rumen ส่วน N สูง → ammonia ↑ → rumen pH ↑ → Mg ละลายน้อยลง → hypomagnesemia; รักษาด้วย Ca borogluconate ร่วมกับ MgSO4 (SC/slow IV) และคุมชัก",
     "verified": "จะเปนหมอวัวในสองวันให้ได้เลย2 p.3 Grass tetany section"
   },
   {
@@ -783,7 +783,7 @@ export const QB_HERD_HEALTH_RUM = [
       "ไม่ต้องให้สารน้ำ — ให้ ABO เข้าเต้าร่วมกับ NSAID อย่างเดียวก็พอ"
     ],
     "answer": 1,
-    "explain": "Toxic Mastitis = E.coli/Klebsiella/Pseudomonas (coliform) → endotoxin → endotoxic shock\n- อาการ:\n  - Endotoxic shock: HR เร็วรุนแรง > 100, อุณหภูมิ ต่ำกว่าปกติ ($37.5°C, hypothermia), ชีพจรเบาและเส้นเลือดยุบ\n  - \"toxic line\" line บนเยื่อเมือก (จากภาวะแคลเซียมในเลือดต่ำ)\n  - นม watery, brown, blood-tinged\n\nPriority #1 = IV fluid (สำคัญกว่า ABO)\n\nตัวเลือกที่แนะนำ:\n- Hypertonic saline 7.2% (1-2 L) bolus เร็ว → ดึงน้ำจาก interstitial เข้า vascular ทันที, แก้ shock ภายใน 5 นาที\n- ตามด้วย Acetated Ringer's solution 20-40 L IV (เลือก acetate เพราะ shock → ตับไหลเวียนแย่ → acetate ใช้นอกตับได้)\n\nห้าม:\n- PO/OG — เพราะ rumen atony, ลำไส้ paralytic, ดูดซึมแย่\n- LRS ขนาดใหญ่ในตอน shock — lactate ต้องการตับ\n\nABO ที่ใช้: enrofloxacin หรือ AMC (cover coliform) — แต่หลัง resuscitate fluid + Ca borogluconate (เพราะ hypoCa บ่อย) + NSAID",
+    "explain": "Toxic (coliform) mastitis → endotoxemia: HR สูง อุณหภูมิอาจต่ำ ขาเย็น ตาลึก toxic line ที่ขอบเหงือก (จาก endotoxemia) น้ำนมเป็นน้ำเหลือง/ปนเลือด; เริ่มด้วย hypertonic saline 7.2% 4-5 mL/kg IV เร็ว แล้วตามด้วย isotonic fluid ปริมาณมาก ร่วมกับ systemic ABO, NSAID และ Ca ถ้ามี hypocalcemia",
     "verified": "วัวกับคนบ้าสอนไม่รู้เรื่อง2.pdf p.2 Toxic Mastitis section (Hypertonic saline 7.2% 1-2L bolus, then Acetated Ringer's 20-40L) + จะเปนหมอวัวในสองวันให้ได้เลย2 p.5 (Toxic mastitis – enroflox, AMC)"
   },
   {
@@ -1003,13 +1003,13 @@ export const QB_HERD_HEALTH_RUM = [
     "type": "mcq",
     "q": "ฟาร์มโคนมแห่งหนึ่งมีโค 50 ตัว อยู่ในฟาร์มตลอด 30 วัน เกิด clinical mastitis 10 ตัว โดยแต่ละตัวไม่นับเป็นสัตว์กลุ่มเสี่ยง (at risk) เป็นเวลา 7 วันระหว่างการรักษา — Incidence rate ของ clinical mastitis ต่อเดือนคือเท่าใด",
     "options": [
-      "ประมาณ 4.89% ต่อเดือน",
+      "ประมาณ 21% ต่อเดือน",
       "Incidence rate = 10 / 50 = 20%",
       "Incidence rate = 10 / 30 = 33%",
       "Incidence rate = 10 × 30 = 300%"
     ],
     "answer": 0,
-    "explain": "Incidence Rate (per month) formula:\n\nIR = (Number of clinical cases at days at risk × 100) / Total days at risk in a month\n\nStep 1: Total days at risk in a month:\n- 50 cows × 30 days = 1,500 cow-days\n\nStep 2: ปรับ days at risk (หักช่วงรักษา 7 วัน × 10 ตัว):\n- 10 ตัวรักษา 7 วัน = 70 cow-days ไม่อยู่ในสถานะเสี่ยง\n- Adjusted total = 1,500 − 70 = 1,430 cow-days at risk\n\nStep 3: Numerator = Cases × days at risk per case × 100:\n- 10 × 7 × 100 = 7,000\n\nIncidence rate = (10 × 7 × 100) / 1430 = 7,000 / 1430 ≈ 4.89% per month\n\nInterpretation:\nผลลัพธ์ 4.89% หมายถึง ในหนึ่งเดือน โคในฝูงนี้มีโอกาสเกิดโรคเต้านมอักเสบประมาณ 4.89% เมื่อประเมินจากจำนวนวันที่เสี่ยง (Days at Risk)\n\nKey Concepts:\n- ความแตกต่าง: Incidence rate (รวมเวลาเสี่ยง) vs Cumulative incidence (% ของ cohort)\n- ต้อง subtract วันที่สัตว์ \"out of risk\" (เพิ่งติดโรค, ตาย, ออกฟาร์ม, ถูกแยกออกในช่วงรักษา)\n- ทำให้คำนวณได้แม่นยำกว่าการดู % แบบรวม",
+    "explain": "Incidence rate = new cases ÷ total animal-time at risk. Days at risk = 50×30 − (10×7) = 1,430 cow-days → IR = 10/1,430 = 0.0070 ราย/cow-day ≈ 0.21 ราย/cow-month ≈ 21 ต่อ 100 cow-month; ต่างจาก cumulative incidence (10/50 = 20%) ที่ไม่ได้ปรับ days at risk",
     "verified": "pp's ruminant.pdf p.1 Incidence Rate worked example (50 cows × 30 days = 1500, adjust -70 = 1430, 10×7×100/1430 = 4.89%)"
   },
 ];

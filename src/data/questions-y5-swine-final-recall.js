@@ -344,7 +344,7 @@ export const QUESTIONS_Y5_SWINE_FINAL_RECALL = [
       "ไม่มีข้อใดถูก"
     ],
     "answer": 1,
-    "explain": "ASFV (genus Asfivirus, family Asfarviridae) แบ่งได้ 24 genotypes ตามยีน p72 การระบาดรอบปัจจุบันเป็น genotype 2 ที่เข้ายุโรปทาง Georgia ในปี 2007 แล้วแพร่ไปจีนและเอเชีย และระบาดเกือบทั่วโลก ส่วน genotype 1 คือรอบแรกที่เข้า Spain และ Portugal แล้วไปถึง South America กับ Caribbean ซึ่งถูกกำจัดไปแล้ว เหลือพบที่ Italy การระบาดในเอเชียจึงไม่ใช่ genotype 1 หรือทั้งสอง genotype",
+    "explain": "การระบาดรอบปัจจุบันในเอเชียเกิดจาก ASFV genotype II เป็นหลัก ซึ่งเข้ายุโรปทาง Georgia ปี 2007 แล้วแพร่สู่จีนปี 2018 และทั่วเอเชีย อย่างไรก็ตามตั้งแต่ปี 2021 มีรายงาน genotype I ในจีน และ recombinant genotype I/II ในจีนและเวียดนาม (2023) ซึ่งรุนแรงและวัคซีน genotype II ป้องกันไม่ได้ จึงควรติดตามต่อ",
     "source": "ASF deck 7 (Roongtham, 2024) หน้า 4 และ 19",
     "verified": "swine med final2 หน้า 2 ข้อ 9 (ตัวเลือกที่ 4 อ่านจากภาพหน้าจอชุดที่สอง Swine Med Final หน้า 14); ถามซ้ำใน สรุปปลายภาค Swine รุ่นพี่ หน้า 4 (ASF ข้อ 1)",
     "sourceType": "past-paper",

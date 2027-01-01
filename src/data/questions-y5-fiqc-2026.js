@@ -130,7 +130,7 @@ export const QB_Y5_FIQC_2026 = [
       'ประมาณ 1,000,000 organisms',
     ],
     answer: 3,
-    explain: "infective dose ของ V. cholerae อยู่ที่ประมาณ 1,000,000 organisms อุบัติการณ์ 11 ล้านรายต่อปี และอาหารที่เกี่ยวข้องคือน้ำและหอยที่ปนเปื้อน\n\n❌ ทำไมข้ออื่นผิด\n— \"ประมาณ 1,000 organisms\" = ต่ำกว่า 1,000,000 organisms มาก\n— \"ประมาณ 100,000 organisms\" = ยังต่ำกว่า 1,000,000 organisms\n— \"ประมาณ 10,000,000 organisms\" = สูงกว่า 1,000,000 organisms",
+    explain: "infective dose ของ V. cholerae อยู่ที่ประมาณ 10^6 organisms (1,000,000) อาหารที่เกี่ยวข้องคือน้ำและหอยที่ปนเปื้อน WHO ประมาณว่าทั่วโลกมีผู้ป่วย cholera 1.3-4.0 ล้านรายต่อปี",
     source: 'FIQC Aquatic animals and products 2026',
     verified: 'FIQC Aquatic animals and products 2026 p.35',
     tags: ['Vibrio','infective-dose','number-threshold'],

@@ -66,9 +66,9 @@ export const QB_COM3_SPECIAL = [
   { id: 1504, subject: 'com3', topic: 'special-prep', year: 4, source: 'COM III Final 2019',
     examOrigin: 'COM III Final 2019 (Special Prep)', tags: ['metabolic-er', 'addison'], type: 'mcq',
     q: 'Pattern ใน clinical pathology ข้อใด**ไม่ใช่** classical Addison\'s disease',
-    options: ['Hyperkalemia', 'Leukopenia', 'Hyponatremia', 'Hyperchloremia', 'Hypoglycemia'],
+    options: ['Hyperkalemia', 'Lymphocytosis', 'Hyponatremia', 'Hyperchloremia', 'Hypoglycemia'],
     answer: 3,
-    explain: 'Classical Addison: hyperK + hypoNa + Na/K < 25:1 + hypoglycemia + leukopenia (no stress leukogram), Hyperchloremia ไม่ใช่ — Addison มัก hypochloremia (ไปกับ hypoNa)',
+    explain: 'Classical Addison\'s (hypoadrenocorticism): hyperkalemia + hyponatremia (Na:K < 27:1) + hypochloremia + azotemia + hypoglycemia (บางราย) + ไม่มี stress leukogram (lymphocytosis/eosinophilia ในสัตว์ที่ป่วยหนัก) → hyperchloremia ไม่ใช่ลักษณะของโรค',
     verified: 'metabolic and endocrine and UT 1 hr.pdf 2026 + DC3final 2019' },
 
   { id: 1505, subject: 'com3', topic: 'special-prep', year: 4, source: 'COM III Final 2019',
@@ -682,7 +682,7 @@ export const QB_COM3_SPECIAL = [
       'ปล่อย chest recoil เต็มที่ทุกครั้ง',
     ],
     answer: 0,
-    explain: 'Bulldog (round chest, deep keel) → ท่านอน**หงาย** (dorsal recumbency) + Cardiac pump theory (กดตรง heart) ไม่ใช่ thoracic pump, Thoracic pump ใช้ใน barrel-chest large breed (Lab, Greyhound) ในท่า lateral, 100/min, 1/3 depth, full recoil ✓',
+    explain: 'RECOVER: สุนัขอกกลม medium-giant (เช่น Labrador) → lateral recumbency กดตำแหน่งกว้างสุดของอก (thoracic pump); keel-chested (เช่น Greyhound) และแมว/สุนัขเล็ก → lateral กดตรงหัวใจ (cardiac pump); wide/barrel-chested เช่น English bulldog → dorsal recumbency กดที่ sternum เหนือหัวใจ (cardiac pump). กด 100-120 ครั้ง/นาที ลึก 1/3-1/2 ของความกว้างอก และปล่อย full recoil',
     verified: 'CPCR 1 hr.pdf 2026 (RECOVER 2024) + DC3final 2019' },
 
   { id: 1563, subject: 'com3', topic: 'special-prep', year: 4, source: 'COM III Final 2019',

@@ -10214,7 +10214,7 @@ export const QUESTIONS_Y5_EPID_FINAL_MARKED = [
       "Brucellosis, TB, Haemorrhagic septicaemia, Blackleg"
     ],
     "answer": 1,
-    "explain": "แผนแบ่งโรคตามวัตถุประสงค์เป็นสามกลุ่ม กลุ่มการกำจัดโรค ได้แก่ FMD, LSD, rabies, ASF, TB, Brucellosis และ CAE กลุ่มการควบคุมเพื่อลดอุบัติการณ์โรค ได้แก่ Haemorrhagic septicaemia, blood parasites และ Blackleg ซึ่งเป็นโรคจากแบคทีเรียและปรสิต ส่วนกลุ่มการเฝ้าระวัง ป้องกันโรค และเตรียมความพร้อมรับมือ คือโรคต่างถิ่น (exotic diseases) เช่น AI, PPR, Nipah virus, BSE, Anthrax, AHS และ ND ชุดที่มี Brucellosis และ TB ปนกับ Haemorrhagic septicaemia และ Blackleg จึงไม่ใช่กลุ่มเดียวกันทั้งชุด",
+    "explain": "แผนแบ่งโรคตามวัตถุประสงค์เป็นสามกลุ่ม กลุ่มการกำจัดโรค ได้แก่ FMD, LSD, rabies, ASF, TB, Brucellosis และ CAE กลุ่มการควบคุมเพื่อลดอุบัติการณ์ ได้แก่ Haemorrhagic septicaemia, blood parasites และ Blackleg ส่วนกลุ่มการเฝ้าระวัง ป้องกัน และเตรียมความพร้อมรับมือ เช่น AI, PPR, Nipah virus, BSE, Anthrax, AHS และ ND ซึ่งรวมทั้งโรคต่างถิ่นและโรคที่พบประปรายในประเทศ (เช่น Anthrax ที่ยังพบเป็นครั้งคราว) ชุดที่มี Brucellosis และ TB ปนกับ HS และ Blackleg จึงไม่ใช่กลุ่มเดียวกันทั้งชุด",
     "source": "นโยบายภาครัฐ และการป้องกัน ควบคุมและกำจัดโรคระบาดสัตว์ หน้า 28; 12 - นโยบายภาครัฐ และการป้องกัน ควบคุมและกำจัดโรคระบาดสัตว์ deck 2024 หน้า 21",
     "verified": "สไลด์นโยบายภาครัฐและการป้องกัน ควบคุมและกำจัดโรคระบาดสัตว์ ชุดปี 2567 หน้า 21 (ไฮไลต์วัตถุประสงค์ทั้งสามแถว วงชื่อโรคในแถวการกำจัดโรค และบันทึกว่ากลุ่มควบคุมมักเป็นโรคจากแบคทีเรียและปรสิต) ในชุดไฟล์ของ Vet 84 (รุ่นที่มาร์คไม่ได้ระบุบนหน้า อนุมานจากโฟลเดอร์)",
     "sourceType": "exam-aligned",
